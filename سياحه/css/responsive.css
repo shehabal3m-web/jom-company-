@@ -1,0 +1,146 @@
+/* ==========================================================================
+   THE OMAN CYCLE — RESPONSIVE STYLESHEET
+   ========================================================================== */
+
+@media screen and (max-width: 900px) {
+  :root {
+    --grid-margin: 18px;
+    --header-height: 80px;
+  }
+
+  [data-component="header"] {
+    padding: 100px var(--grid-margin) 40px;
+  }
+
+  .header-live-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 10px;
+  }
+
+  .live-sep {
+    display: none;
+  }
+
+  .category-filter-wrapper {
+    margin-top: 24px;
+  }
+
+  .category-filter-scroll {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .menu-capsule {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+
+  .menu-nav-links {
+    display: none;
+  }
+
+  [data-component="step"] {
+    min-height: 520px;
+    padding: 32px 18px;
+  }
+
+  [data-component="step"] .top {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  [data-component="step"] .center {
+    gap: 14px;
+    margin: 14px 0;
+  }
+
+  [data-component="step"] .bottom {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+
+  [data-component="button"], .btn-secondary-plan, .btn-card-audio, .btn-whatsapp-plan {
+    width: 100%;
+    justify-content: center;
+  }
+
+  [data-component="coffee-cycle-selector"] .inner {
+    width: calc(100vw - 28px);
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .selector-media-wrapper {
+    gap: 4px;
+  }
+
+  .selector-media-item {
+    width: 32px;
+    height: 32px;
+  }
+
+  .selector-content-wrapper {
+    min-width: 110px;
+  }
+
+  .selector-page-title {
+    max-width: 130px;
+    font-size: 11px;
+  }
+
+  .drawer-tabs {
+    padding: 12px 16px;
+  }
+
+  .modal-content {
+    border-radius: 20px;
+  }
+
+  .modal-header, .modal-body, .modal-footer {
+    padding: 16px 20px;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .step-metric-pill {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  [data-component="step"] .icon-container {
+    display: none;
+  }
+
+  .card-gallery-thumb {
+    width: 46px;
+    height: 46px;
+  }
+
+  .footer-top-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .search-palette-box {
+    border-radius: 18px;
+  }
+
+  .search-quick-tags {
+    padding: 10px 16px;
+  }
+
+  .search-results-list {
+    padding: 12px 16px;
+  }
+}

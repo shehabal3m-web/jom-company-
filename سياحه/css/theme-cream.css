@@ -1,0 +1,2136 @@
+/* ==========================================================================
+   JOM — WARM BLUSH-CREAM THEME (#FDF3ED)
+   Cohesive light luxury palette matching the user's warm ivory-peach swatch
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. TOP FLOATING MENU & LANGUAGE DROPDOWN
+   -------------------------------------------------------------------------- */
+.menu-capsule {
+  background-color: rgba(255, 251, 248, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(168, 118, 31, 0.24);
+  box-shadow: 0 12px 34px rgba(74, 42, 24, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.menu-capsule:hover {
+  border-color: rgba(168, 118, 31, 0.45);
+}
+
+.menu-brand-title {
+  color: var(--color-brown-950);
+}
+
+.menu-brand-sub {
+  color: var(--color-gold-500);
+}
+
+.menu-nav-link {
+  color: var(--color-creme-200);
+}
+
+.menu-nav-link:hover {
+  color: var(--color-brown-950);
+  background-color: rgba(184, 134, 45, 0.14);
+}
+
+.menu-search-btn,
+.menu-audio-btn,
+.menu-lang-btn {
+  background-color: rgba(246, 229, 218, 0.72);
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-100);
+}
+
+.menu-search-btn:hover,
+.menu-audio-btn:hover,
+.menu-lang-btn:hover {
+  background-color: rgba(184, 134, 45, 0.16);
+  border-color: var(--color-gold-400);
+  color: var(--color-brown-950);
+}
+
+.search-key-badge {
+  background: rgba(255, 251, 248, 0.95);
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-gold-500);
+}
+
+.menu-trip-btn {
+  background: rgba(184, 134, 45, 0.13);
+  border: 1px solid rgba(168, 118, 31, 0.34);
+  color: var(--color-gold-500);
+}
+
+.menu-trip-btn:hover {
+  background: var(--color-gold-400);
+  border-color: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.nav-trip-count,
+.menu-trip-badge {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+  border-color: #FFFBF8;
+}
+
+.lang-dropdown-menu {
+  background: rgba(255, 251, 248, 0.98);
+  border: 1px solid rgba(168, 118, 31, 0.28);
+  box-shadow: 0 20px 50px rgba(74, 42, 24, 0.16), 0 0 0 1px rgba(145, 96, 62, 0.08);
+}
+
+.lang-dropdown-header {
+  color: var(--color-gold-500);
+  border-bottom-color: rgba(145, 96, 62, 0.14);
+}
+
+.lang-search-wrap {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+}
+
+.lang-search-input {
+  color: var(--color-brown-950);
+}
+
+.lang-option-btn:hover {
+  background: rgba(184, 134, 45, 0.12);
+}
+
+.lang-option-btn.active {
+  background: rgba(184, 134, 45, 0.18);
+}
+
+.lang-option-btn.active .lang-name {
+  color: var(--color-gold-500);
+}
+
+.lang-badge {
+  background: rgba(184, 134, 45, 0.1);
+  border-color: rgba(168, 118, 31, 0.32);
+  color: var(--color-gold-500);
+}
+
+.lang-name {
+  color: var(--color-brown-950);
+}
+
+.lang-sub {
+  color: var(--color-creme-400);
+}
+
+/* --------------------------------------------------------------------------
+   2. HERO HEADER & CATEGORY FILTER
+   -------------------------------------------------------------------------- */
+.header-live-bar {
+  background-color: #FFFBF8;
+  border: 1px solid rgba(168, 118, 31, 0.24);
+  color: var(--color-creme-200);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.live-sep {
+  color: rgba(145, 96, 62, 0.3);
+}
+
+.live-badge-peace {
+  color: var(--color-gold-500);
+}
+
+.header-badge-tag {
+  background-color: rgba(184, 134, 45, 0.12);
+  border-color: rgba(168, 118, 31, 0.32);
+  color: var(--color-gold-500);
+}
+
+[data-component="font-pairing-title"] .title {
+  color: var(--color-brown-950);
+  text-shadow: none;
+}
+
+.category-filter-scroll {
+  background-color: #FFFBF8;
+  border: 1px solid rgba(168, 118, 31, 0.24);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.category-pill {
+  color: var(--color-creme-200);
+}
+
+.category-pill:hover {
+  background-color: rgba(184, 134, 45, 0.1);
+  border-color: rgba(168, 118, 31, 0.28);
+  color: var(--color-brown-950);
+}
+
+.category-pill.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+/* --------------------------------------------------------------------------
+   3. CHAPTER STEP CARDS (Full-bleed photography with crisp ivory ink)
+   -------------------------------------------------------------------------- */
+[data-component="step"] {
+  --color-creme-50: #FFFBF8;
+  --color-creme-100: #FAF2EB;
+  --color-creme-200: #F0E3D8;
+  --color-creme-300: #E2CFC0;
+  --color-creme-400: #CEB5A2;
+  --color-gold-400: #E5C158;
+  --color-gold-300: #F5DC8A;
+
+  background-color: #2B1A12;
+  color: #FAF2EB;
+  border: 1px solid rgba(168, 118, 31, 0.3);
+  box-shadow: 0 24px 56px rgba(74, 42, 24, 0.18);
+}
+
+[data-component="step"]:hover {
+  border-color: rgba(184, 134, 45, 0.56);
+}
+
+[data-component="step"] .bg-container::after {
+  background: radial-gradient(circle at center, rgba(32, 18, 11, 0.45) 0%, rgba(24, 14, 9, 0.82) 85%, rgba(20, 11, 7, 0.94) 100%),
+              linear-gradient(to top, rgba(22, 12, 8, 0.92) 0%, rgba(22, 12, 8, 0.26) 50%, rgba(22, 12, 8, 0.78) 100%);
+}
+
+[data-component="step"] [data-component="button"] {
+  background-color: #FDF3ED;
+  color: #23140D;
+  box-shadow: 0 10px 26px rgba(20, 10, 5, 0.3);
+}
+
+[data-component="step"] [data-component="button"]:hover {
+  background-color: #FFFFFF;
+}
+
+[data-component="step"] [data-component="button"] .icon-wrapper {
+  background-color: #23140D;
+}
+
+[data-component="step"] [data-component="button"] .icon-wrapper svg {
+  stroke: #FDF3ED;
+}
+
+/* Primary CTA Buttons outside dark photo cards */
+[data-component="button"] {
+  background-color: #2A1810;
+  color: #FDF3ED;
+  box-shadow: 0 10px 26px rgba(74, 42, 24, 0.18);
+}
+
+[data-component="button"]:hover {
+  background-color: #3D2418;
+  box-shadow: 0 14px 34px rgba(184, 134, 45, 0.28);
+}
+
+[data-component="button"] .icon-wrapper {
+  background-color: #FDF3ED;
+}
+
+[data-component="button"]:hover .icon-wrapper {
+  background-color: #FFFBF8;
+}
+
+[data-component="button"] .icon-wrapper svg {
+  stroke: #2A1810;
+}
+
+.btn-secondary-plan {
+  background-color: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.26);
+  color: var(--color-brown-950);
+}
+
+.btn-secondary-plan:hover {
+  background-color: #F6E5DA;
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-500);
+}
+
+[data-component="step"] .btn-secondary-plan {
+  background-color: rgba(28, 19, 14, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFBF8;
+}
+
+[data-component="step"] .btn-secondary-plan:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: #E5C158;
+  color: #F5DC8A;
+}
+
+/* --------------------------------------------------------------------------
+   4. FLOATING BOTTOM CHAPTER SELECTOR
+   -------------------------------------------------------------------------- */
+[data-component="coffee-cycle-selector"] .inner {
+  background-color: rgba(255, 251, 248, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--color-brown-950);
+  border: 1px solid rgba(168, 118, 31, 0.3);
+  box-shadow: 0 14px 38px rgba(74, 42, 24, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.selector-nav-btn {
+  background-color: #F6E5DA;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-brown-950);
+}
+
+.selector-nav-btn:hover {
+  background-color: var(--color-gold-400);
+  color: #FFFBF8;
+  border-color: var(--color-gold-400);
+}
+
+.selector-media-item {
+  border-color: rgba(145, 96, 62, 0.3);
+}
+
+.selector-counter-badge {
+  background: rgba(184, 134, 45, 0.14);
+  color: var(--color-gold-500);
+}
+
+.selector-page-title {
+  color: var(--color-brown-950);
+}
+
+/* --------------------------------------------------------------------------
+   5. PRE-FOOTER & FOOTER
+   -------------------------------------------------------------------------- */
+.pre-footer-card {
+  background: linear-gradient(145deg, #F8E8DD 0%, #FFFBF8 55%, #F5E1D4 100%);
+  border: 1px solid rgba(168, 118, 31, 0.28);
+  box-shadow: var(--theme-shadow-md);
+}
+
+.pre-footer-bg {
+  opacity: 0.14;
+  mix-blend-mode: multiply;
+}
+
+.pre-footer-badge {
+  color: var(--color-gold-500);
+}
+
+.pre-footer-title {
+  color: var(--color-brown-950);
+}
+
+.pre-footer-desc {
+  color: var(--color-creme-200);
+}
+
+[data-component="footer"] {
+  border-top: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.footer-brand-emblem {
+  color: var(--color-brown-950);
+}
+
+.footer-brand-sub-en {
+  color: var(--color-gold-500);
+}
+
+.footer-links a {
+  color: var(--color-creme-300);
+}
+
+.footer-links a:hover {
+  color: var(--color-gold-500);
+}
+
+.footer-bottom-row {
+  color: var(--color-creme-400);
+  opacity: 0.9;
+}
+
+.footer-visitors-bar {
+  background: linear-gradient(135deg, #FFFBF8, #F8E9DF);
+  border: 1px solid rgba(168, 118, 31, 0.26);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.visitors-pill {
+  color: var(--color-brown-950);
+}
+
+.visitors-count-num {
+  color: var(--color-gold-500);
+}
+
+.visitors-live-dot {
+  background: #16A34A;
+  box-shadow: 0 0 8px rgba(22, 163, 74, 0.55);
+}
+
+.visitors-sub-stat strong {
+  color: var(--color-brown-950);
+}
+
+/* --------------------------------------------------------------------------
+   6. SLIDE-OUT CHAPTER DRAWER & MODALS
+   -------------------------------------------------------------------------- */
+.drawer-overlay,
+.modal-overlay {
+  background: rgba(42, 24, 15, 0.52);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.chapter-drawer {
+  background-color: #FDF3ED;
+  border-inline-start: 1px solid rgba(168, 118, 31, 0.28);
+  box-shadow: -20px 0 60px rgba(56, 30, 16, 0.2);
+}
+
+[dir="rtl"] .chapter-drawer {
+  border-inline-end: 1px solid rgba(168, 118, 31, 0.28);
+}
+
+.drawer-header {
+  background: #FFFBF8;
+  border-bottom: 1px solid rgba(145, 96, 62, 0.16);
+}
+
+.drawer-header-title {
+  color: var(--color-brown-950);
+}
+
+.drawer-close-btn {
+  background: #F6E5DA;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+}
+
+.drawer-close-btn:hover {
+  background: rgba(184, 134, 45, 0.2);
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-500);
+}
+
+.drawer-tabs {
+  background: #F8EAE0;
+  border-bottom: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.drawer-tab {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  color: var(--color-creme-200);
+}
+
+.drawer-tab:hover {
+  background: rgba(184, 134, 45, 0.12);
+  color: var(--color-brown-950);
+}
+
+.drawer-tab.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+.drawer-card {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.16);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.drawer-card:hover {
+  border-color: rgba(168, 118, 31, 0.42);
+  background: #FFFFFF;
+}
+
+.drawer-gallery-item {
+  border: 1px solid rgba(145, 96, 62, 0.2);
+}
+
+.drawer-gallery-item .gallery-overlay-hint {
+  background: rgba(35, 20, 13, 0.78);
+  color: #FFFBF8;
+}
+
+.modal-content {
+  background: #FDF3ED;
+  border: 1px solid rgba(168, 118, 31, 0.3);
+  box-shadow: 0 28px 80px rgba(48, 26, 14, 0.24);
+}
+
+.modal-header,
+.modal-footer {
+  background: #FFFBF8;
+  border-color: rgba(145, 96, 62, 0.16);
+}
+
+.planner-mode-switcher {
+  background: #F6E5DA;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.planner-mode-btn {
+  color: var(--color-creme-200);
+}
+
+.planner-mode-btn.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+}
+
+.modal-mode-badge {
+  background: rgba(35, 20, 13, 0.12);
+  color: inherit;
+}
+
+.modal-tab {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.modal-tab:hover {
+  background: #F6E5DA;
+  color: var(--color-brown-950);
+}
+
+.modal-tab.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+.timeline-day-card,
+.modal-custom-empty {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.timeline-day-card:hover {
+  border-color: rgba(168, 118, 31, 0.42);
+}
+
+.btn-whatsapp-plan {
+  background: rgba(21, 128, 61, 0.12);
+  border: 1px solid rgba(21, 128, 61, 0.38);
+  color: #15803D;
+}
+
+.btn-whatsapp-plan:hover {
+  background: #16A34A;
+  color: #FFFBF8;
+}
+
+.btn-companies-plan {
+  background: linear-gradient(135deg, rgba(184, 134, 45, 0.16), rgba(194, 89, 46, 0.14));
+  border: 1px solid rgba(168, 118, 31, 0.42);
+  color: var(--color-brown-950);
+}
+
+.btn-companies-plan:hover {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+}
+
+/* --------------------------------------------------------------------------
+   7. SEARCH PALETTE & LIGHTBOX
+   -------------------------------------------------------------------------- */
+.search-palette-box {
+  background: #FDF3ED;
+  border: 1px solid rgba(168, 118, 31, 0.32);
+  box-shadow: 0 28px 80px rgba(48, 26, 14, 0.24);
+}
+
+.search-input-wrapper {
+  background: #FFFBF8;
+  border-bottom: 1px solid rgba(145, 96, 62, 0.16);
+}
+
+.search-input-wrapper input {
+  color: var(--color-brown-950);
+}
+
+.search-clear-btn {
+  background: #F6E5DA;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-brown-950);
+}
+
+.search-clear-btn:hover {
+  background: rgba(184, 134, 45, 0.18);
+  color: var(--color-gold-500);
+}
+
+.search-quick-tags {
+  background: #F8EAE0;
+  border-bottom: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.quick-tag-btn {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.quick-tag-btn:hover {
+  background: rgba(184, 134, 45, 0.15);
+  border-color: var(--color-gold-400);
+  color: var(--color-brown-950);
+}
+
+.search-result-item {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.search-result-item:hover {
+  background: #FFFFFF;
+  border-color: var(--color-gold-400);
+}
+
+.search-result-badge {
+  background: rgba(184, 134, 45, 0.14);
+  border-color: rgba(168, 118, 31, 0.32);
+  color: var(--color-gold-500);
+}
+
+/* Lightbox stays immersive warm dark backdrop for photography */
+.lightbox-overlay {
+  --color-creme-50: #FFFBF8;
+  --color-creme-200: #F0E3D8;
+  --color-creme-300: #DEC9B8;
+  background: rgba(24, 14, 9, 0.92);
+}
+
+.lightbox-close-btn {
+  background: rgba(253, 243, 237, 0.14);
+  border: 1px solid rgba(253, 243, 237, 0.3);
+  color: #FFFBF8;
+}
+
+/* --------------------------------------------------------------------------
+   8. OMAN ICONIC PLACES DIRECTORY
+   -------------------------------------------------------------------------- */
+.places-badge-wrapper {
+  background: rgba(184, 134, 45, 0.12);
+  border: 1px solid rgba(168, 118, 31, 0.32);
+}
+
+.places-main-title {
+  color: var(--color-brown-950);
+}
+
+.places-tabs-bar {
+  background: #FFFBF8;
+  border: 1px solid rgba(168, 118, 31, 0.22);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.places-tab-btn {
+  color: var(--color-creme-200);
+}
+
+.places-tab-btn:hover {
+  background: #F6E5DA;
+  color: var(--color-brown-950);
+}
+
+.places-tab-btn.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+  border-color: #B8862D;
+}
+
+.places-tab-badge {
+  background: rgba(35, 20, 13, 0.1);
+  color: inherit;
+}
+
+.places-search-input-box {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.places-search-input-box input {
+  color: var(--color-brown-950);
+}
+
+.region-chip {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.region-chip:hover {
+  background: #F6E5DA;
+  border-color: rgba(168, 118, 31, 0.4);
+  color: var(--color-brown-950);
+}
+
+.region-chip.active {
+  background: rgba(184, 134, 45, 0.18);
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-500);
+}
+
+.place-card {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  box-shadow: var(--theme-shadow-md);
+}
+
+.place-card:hover {
+  border-color: rgba(168, 118, 31, 0.5);
+  box-shadow: 0 22px 48px rgba(74, 42, 24, 0.15);
+}
+
+.place-card-media {
+  background-color: #F3DFD2;
+}
+
+.place-media-vignette {
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.34) 0%, rgba(0, 0, 0, 0) 48%, rgba(255, 251, 248, 0.92) 95%, #FFFBF8 100%);
+}
+
+.place-temp-badge {
+  background: rgba(255, 251, 248, 0.94);
+  border: 1px solid rgba(168, 118, 31, 0.42);
+  box-shadow: 0 6px 18px rgba(42, 24, 15, 0.16);
+  color: var(--color-brown-950);
+}
+
+.place-temp-icon {
+  background: rgba(184, 134, 45, 0.18);
+  color: var(--color-gold-500);
+}
+
+.place-temp-value {
+  color: var(--color-gold-500);
+}
+
+.place-category-top-tag {
+  background: rgba(255, 251, 248, 0.92);
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-brown-950);
+}
+
+.place-card-body {
+  background: #FFFBF8;
+}
+
+.place-highlight-chip {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  color: var(--color-creme-200);
+}
+
+.place-card-footer {
+  border-top: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.btn-place-preview,
+.btn-place-map-jump {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-creme-100);
+}
+
+.btn-place-preview:hover,
+.btn-place-map-jump:hover {
+  background: #F4DFD1;
+  border-color: var(--color-gold-400);
+  color: var(--color-brown-950);
+}
+
+.btn-place-plan {
+  background: rgba(184, 134, 45, 0.14);
+  border: 1px solid rgba(168, 118, 31, 0.36);
+  color: var(--color-gold-500);
+}
+
+.btn-place-plan:hover {
+  background: var(--color-gold-400);
+  border-color: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.btn-place-plan.in-trip,
+.btn-popup-plan.in-trip {
+  background: linear-gradient(135deg, #B8862D, #D3A348) !important;
+  color: #FFFBF8 !important;
+  border-color: #B8862D !important;
+}
+
+/* --------------------------------------------------------------------------
+   9. INTERACTIVE OMAN MAP & POPUPS
+   -------------------------------------------------------------------------- */
+.map-main-title {
+  color: var(--color-brown-950);
+}
+
+.map-main-desc {
+  color: var(--color-creme-300);
+}
+
+.map-cat-pill {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.map-cat-pill:hover {
+  background: #F6E5DA;
+  border-color: rgba(168, 118, 31, 0.42);
+  color: var(--color-brown-950);
+}
+
+.map-cat-pill.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+.map-cat-pill .pill-count {
+  background: rgba(35, 20, 13, 0.1);
+  color: inherit;
+}
+
+.map-regions-row {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.map-region-chip {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  color: var(--color-creme-200);
+}
+
+.map-region-chip:hover {
+  background: #F4DFD1;
+  border-color: rgba(168, 118, 31, 0.42);
+  color: var(--color-brown-950);
+}
+
+.map-region-chip.active {
+  background: rgba(184, 134, 45, 0.2);
+  border-color: var(--color-gold-400);
+  color: var(--color-gold-500);
+}
+
+.map-stage-wrapper {
+  background: #FFFBF8;
+  border: 1px solid rgba(168, 118, 31, 0.28);
+  box-shadow: var(--theme-shadow-md);
+}
+
+.map-action-bar {
+  background: #FFFBF8;
+  border-bottom: 1px solid rgba(145, 96, 62, 0.16);
+}
+
+.map-stat-badge {
+  color: var(--color-brown-950);
+}
+
+.map-style-toggles {
+  background: #F6E5DA;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.map-layer-btn {
+  color: var(--color-creme-200);
+}
+
+.map-layer-btn:hover {
+  background: rgba(255, 251, 248, 0.8);
+  color: var(--color-brown-950);
+}
+
+.map-layer-btn.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+}
+
+.map-reset-btn {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+}
+
+.map-reset-btn:hover {
+  background: #F4DFD1;
+  border-color: var(--color-gold-400);
+}
+
+.oman-map-canvas {
+  background: #F4E6DC;
+}
+
+.leaflet-bar a {
+  background-color: #FFFBF8 !important;
+  color: var(--color-brown-950) !important;
+  border-bottom-color: rgba(145, 96, 62, 0.18) !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #F6E5DA !important;
+  color: var(--color-gold-500) !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(255, 251, 248, 0.88) !important;
+  color: var(--color-creme-300) !important;
+}
+
+/* Refined Luxury Teardrop Map Pins (Clean, Compact & Non-Cluttered) */
+.oman-map-pin {
+  width: 28px;
+  height: 34px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: bottom center;
+}
+
+.oman-map-pin:hover,
+.oman-map-pin.active {
+  transform: translateY(-3px) scale(1.18);
+  z-index: 9999 !important;
+}
+
+.pin-disc {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  background: #FFFBF8;
+  border: 2px solid #B8862D;
+  color: #8F6318;
+  box-shadow: 0 3px 10px rgba(42, 24, 15, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.pin-disc::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.pin-icon {
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pin-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Harmonious Omani Earth & Jewel Category Tones (Clean Ivory Interior + Colored Accent) */
+.oman-map-pin.wadis .pin-disc {
+  background: #FFFBF8;
+  border-color: #0E7490;
+  color: #0E7490;
+}
+
+.oman-map-pin.mountains .pin-disc {
+  background: #FFFBF8;
+  border-color: #2F6F4E;
+  color: #2F6F4E;
+}
+
+.oman-map-pin.caves .pin-disc {
+  background: #FFFBF8;
+  border-color: #6D4C7D;
+  color: #6D4C7D;
+}
+
+.oman-map-pin.desert .pin-disc {
+  background: #FFFBF8;
+  border-color: #C27829;
+  color: #B4691D;
+}
+
+.oman-map-pin.coast .pin-disc {
+  background: #FFFBF8;
+  border-color: #1D6F8A;
+  color: #1D6F8A;
+}
+
+.oman-map-pin.agriculture .pin-disc {
+  background: #FFFBF8;
+  border-color: #4D7C3F;
+  color: #4D7C3F;
+}
+
+.oman-map-pin.heritage .pin-disc,
+.oman-map-pin.souqs .pin-disc {
+  background: #FFFBF8;
+  border-color: #B4532A;
+  color: #B4532A;
+}
+
+/* Filled Active / Hover Pin State */
+.oman-map-pin:hover .pin-disc,
+.oman-map-pin.active .pin-disc {
+  box-shadow: 0 6px 16px rgba(42, 24, 15, 0.28);
+  color: #FFFBF8;
+  background: #B8862D;
+}
+
+.oman-map-pin.wadis:hover .pin-disc,
+.oman-map-pin.wadis.active .pin-disc { background: #0E7490; }
+
+.oman-map-pin.mountains:hover .pin-disc,
+.oman-map-pin.mountains.active .pin-disc { background: #2F6F4E; }
+
+.oman-map-pin.caves:hover .pin-disc,
+.oman-map-pin.caves.active .pin-disc { background: #6D4C7D; }
+
+.oman-map-pin.desert:hover .pin-disc,
+.oman-map-pin.desert.active .pin-disc { background: #C27829; }
+
+.oman-map-pin.coast:hover .pin-disc,
+.oman-map-pin.coast.active .pin-disc { background: #1D6F8A; }
+
+.oman-map-pin.agriculture:hover .pin-disc,
+.oman-map-pin.agriculture.active .pin-disc { background: #4D7C3F; }
+
+.oman-map-pin.heritage:hover .pin-disc,
+.oman-map-pin.heritage.active .pin-disc,
+.oman-map-pin.souqs:hover .pin-disc,
+.oman-map-pin.souqs.active .pin-disc { background: #B4532A; }
+
+.pin-label-pill {
+  bottom: auto;
+  top: -30px;
+  background: rgba(255, 251, 248, 0.98);
+  color: var(--color-brown-950);
+  border: 1px solid rgba(168, 118, 31, 0.36);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(42, 24, 15, 0.16);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #FFFBF8 !important;
+  color: var(--color-brown-950) !important;
+  border: 1px solid rgba(168, 118, 31, 0.32) !important;
+  box-shadow: 0 20px 50px rgba(48, 26, 14, 0.22) !important;
+}
+
+.leaflet-popup-tip {
+  background: #FFFBF8 !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  background: rgba(255, 251, 248, 0.92) !important;
+  color: var(--color-brown-950) !important;
+}
+
+.map-popup-overlay {
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.25) 0%, rgba(255, 251, 248, 0.92) 96%, #FFFBF8 100%);
+}
+
+.map-popup-category-badge,
+.map-popup-temp-badge {
+  background: rgba(255, 251, 248, 0.94);
+  color: var(--color-brown-950);
+  border-color: rgba(168, 118, 31, 0.36);
+}
+
+.map-popup-title {
+  color: var(--color-brown-950);
+}
+
+.map-popup-desc {
+  color: var(--color-creme-200);
+}
+
+.map-popup-chip {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  color: var(--color-creme-200);
+}
+
+.btn-popup-plan {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+}
+
+.btn-popup-directions {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-brown-950);
+}
+
+.map-tourist-strip-container {
+  background: #F9ECE3;
+  border-top: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.strip-nav-btn {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+}
+
+.strip-nav-btn:hover {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.map-tourist-strip::-webkit-scrollbar-track {
+  background: rgba(145, 96, 62, 0.1);
+}
+
+.map-tourist-card {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.map-tourist-card:hover {
+  border-color: var(--color-gold-400);
+}
+
+.card-strip-temp {
+  background: rgba(255, 251, 248, 0.94);
+  color: var(--color-brown-950);
+}
+
+.card-strip-name {
+  color: var(--color-brown-950);
+}
+
+.card-strip-thumb {
+  background: #F2DDD0;
+}
+
+.card-strip-footer {
+  border-top: 1px solid rgba(145, 96, 62, 0.14);
+  color: var(--color-creme-400);
+}
+
+.card-strip-add-btn {
+  background: rgba(255, 251, 248, 0.94);
+  border: 1px solid rgba(168, 118, 31, 0.45);
+  color: var(--color-gold-500);
+}
+
+.card-strip-add-btn:hover,
+.card-strip-add-btn.in-trip {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.map-route-banner {
+  background: linear-gradient(90deg, rgba(184, 134, 45, 0.16), #FFFBF8);
+  border: 1px solid rgba(168, 118, 31, 0.36);
+  color: var(--color-brown-950);
+}
+
+.map-route-edit-btn {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.map-route-clear-btn {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-brown-950);
+}
+
+.map-route-clear-btn:hover {
+  background: #F4DFD1;
+  color: var(--color-brown-950);
+}
+
+/* --------------------------------------------------------------------------
+   10. CUSTOM PRIVATE TRIP DESIGNER & TOUR COMPANIES
+   -------------------------------------------------------------------------- */
+.trip-starter-pill {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-creme-100);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.trip-starter-pill:hover {
+  background: rgba(184, 134, 45, 0.14);
+  border-color: var(--color-gold-400);
+  color: var(--color-brown-950);
+}
+
+.trip-builder-panel {
+  background: #FFFBF8;
+  border: 1px solid rgba(168, 118, 31, 0.24);
+  box-shadow: var(--theme-shadow-md);
+}
+
+.trip-search-box,
+.trip-name-input {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+}
+
+.trip-search-box:focus-within,
+.trip-name-input:focus {
+  border-color: var(--color-gold-400);
+  background: #FFFFFF;
+}
+
+.trip-search-box input {
+  color: var(--color-brown-950);
+}
+
+.trip-filter-selected-btn,
+.trip-filter-chip,
+.trip-cat-chip,
+.trip-tool-btn,
+.stop-ctrl-btn {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.trip-filter-chip:hover,
+.trip-cat-chip:hover,
+.trip-tool-btn:hover,
+.stop-ctrl-btn:hover {
+  background: #F4DFD1;
+  border-color: rgba(168, 118, 31, 0.4);
+  color: var(--color-brown-950);
+}
+
+.trip-filter-chip.active,
+.trip-cat-chip.active,
+.trip-filter-selected-btn.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+.trip-picker-status-row {
+  background: #F8EAE0;
+  border-color: rgba(145, 96, 62, 0.16);
+}
+
+.trip-area-card {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.trip-area-card:hover {
+  background: #FFFBF8;
+  border-color: var(--color-gold-400);
+}
+
+.trip-area-card.selected {
+  background: #FFFBF8;
+  border-color: var(--color-gold-400);
+  box-shadow: 0 8px 22px rgba(184, 134, 45, 0.18);
+}
+
+.trip-area-media {
+  background: #F2DDD0;
+}
+
+.trip-area-vignette {
+  background: linear-gradient(180deg, rgba(28, 16, 10, 0.24) 0%, rgba(0, 0, 0, 0) 52%, rgba(253, 243, 237, 0.92) 96%, #FDF3ED 100%);
+}
+
+.trip-area-temp,
+.trip-area-cat-pill {
+  background: rgba(255, 251, 248, 0.94);
+  color: var(--color-brown-950);
+  border-color: rgba(168, 118, 31, 0.34);
+}
+
+.trip-area-order-badge {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.trip-area-toggle-label {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+}
+
+.trip-area-card.selected .trip-area-toggle-label {
+  background: var(--color-gold-400);
+  border-color: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.trip-metric-box,
+.trip-settings-row,
+.trip-stop-row,
+.custom-day-card,
+.custom-day-stop-item,
+.trip-builder-empty {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.trip-stop-row:hover {
+  background: #FFFBF8;
+  border-color: rgba(168, 118, 31, 0.4);
+}
+
+.trip-stepper,
+.trip-view-tabs {
+  background: #F5E3D7;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+}
+
+.trip-pace-pill {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-200);
+}
+
+.trip-pace-pill.active,
+.trip-view-tab.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+  border-color: #B8862D;
+}
+
+.trip-builder-actions {
+  border-top: 1px solid rgba(145, 96, 62, 0.16);
+}
+
+.trip-clear-all-btn {
+  background: rgba(185, 28, 28, 0.08);
+  border: 1px solid rgba(185, 28, 28, 0.28);
+  color: #991B1B;
+}
+
+.trip-clear-all-btn:hover:not(:disabled) {
+  background: rgba(185, 28, 28, 0.16);
+  color: #7F1D1D;
+}
+
+.trip-gmaps-link {
+  background: rgba(184, 134, 45, 0.12);
+  border: 1px solid rgba(168, 118, 31, 0.3);
+  color: var(--color-gold-500);
+}
+
+.trip-gmaps-link:hover {
+  background: var(--color-gold-400);
+  color: #FFFBF8;
+}
+
+.trip-toast {
+  background: #2A1810;
+  color: #FDF3ED;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  box-shadow: 0 14px 36px rgba(42, 24, 15, 0.28);
+}
+
+/* Tour Companies Modal */
+.companies-trip-summary,
+.company-card {
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  box-shadow: var(--theme-shadow-sm);
+}
+
+.company-card:hover {
+  border-color: var(--color-gold-400);
+}
+
+.company-card.full-match {
+  background: linear-gradient(155deg, #FFFBF8, #FBF0E4);
+  border-color: rgba(184, 134, 45, 0.52);
+}
+
+.co-summary-stats,
+.co-gov-tag,
+.co-service-chip,
+.companies-filter-pill {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  color: var(--color-creme-200);
+}
+
+.companies-filter-pill:hover {
+  background: #F4DFD1;
+  color: var(--color-brown-950);
+}
+
+.companies-filter-pill.active {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  border-color: #B8862D;
+  color: #FFFBF8;
+}
+
+.company-avatar {
+  background: linear-gradient(135deg, #B8862D, #D7AD58);
+  color: #FFFBF8;
+}
+
+.co-tier-badge {
+  background: rgba(184, 134, 45, 0.14);
+  border-color: rgba(168, 118, 31, 0.34);
+  color: var(--color-gold-500);
+}
+
+.company-card-actions {
+  border-top: 1px solid rgba(145, 96, 62, 0.14);
+}
+
+.co-btn-request {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+}
+
+.co-btn-request.requested {
+  background: rgba(21, 128, 61, 0.12);
+  border: 1px solid rgba(21, 128, 61, 0.4);
+  color: #15803D;
+}
+
+.co-btn-whatsapp {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.36);
+  color: #15803D;
+}
+
+.co-btn-whatsapp:hover {
+  background: #16A34A;
+  color: #FFFBF8;
+}
+
+.co-request-confirm {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.34);
+  color: #166534;
+}
+
+/* --------------------------------------------------------------------------
+   11. FOOTER SUGGESTIONS BOX & PERMANENT PUBLIC SUGGESTIONS WALL
+   -------------------------------------------------------------------------- */
+.footer-suggestions-card {
+  background: linear-gradient(155deg, #FFFBF8 0%, #F9ECE3 100%);
+  border: 1px solid rgba(168, 118, 31, 0.28);
+  box-shadow: var(--theme-shadow-md);
+}
+
+.suggestions-badge {
+  color: var(--color-gold-500);
+}
+
+.suggestions-title {
+  color: var(--color-brown-950);
+}
+
+.suggestions-desc {
+  color: var(--color-creme-300);
+}
+
+.suggestions-shield-badge {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.3);
+  color: #15803D;
+}
+
+.sug-input-group label {
+  color: var(--color-brown-900);
+}
+
+.sug-input-group input,
+.sug-input-group textarea {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-brown-950);
+}
+
+.sug-input-group input:focus,
+.sug-input-group textarea:focus {
+  border-color: var(--color-gold-400);
+  background: #FFFFFF;
+}
+
+.sug-input-group input::placeholder,
+.sug-input-group textarea::placeholder {
+  color: var(--color-creme-400);
+}
+
+.suggestion-feedback.success {
+  background: rgba(21, 128, 61, 0.1);
+  border: 1px solid rgba(21, 128, 61, 0.34);
+  color: #166534;
+}
+
+.suggestion-feedback.error {
+  background: rgba(185, 28, 28, 0.1);
+  border: 1px solid rgba(185, 28, 28, 0.32);
+  color: #991B1B;
+}
+
+.btn-suggestion-submit {
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+  box-shadow: 0 8px 22px rgba(184, 134, 45, 0.28);
+}
+
+.btn-suggestion-submit:hover {
+  box-shadow: 0 12px 28px rgba(184, 134, 45, 0.42);
+}
+
+/* Public Permanent Suggestions Wall */
+.public-suggestions-wall {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(145, 96, 62, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.public-sug-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.public-sug-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.public-sug-title {
+  font-family: var(--font-arabic-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-brown-950);
+}
+
+[dir="ltr"] .public-sug-title {
+  font-family: var(--font-latin-display);
+}
+
+.public-sug-count-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(184, 134, 45, 0.16);
+  border: 1px solid rgba(168, 118, 31, 0.34);
+  color: var(--color-gold-500);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.public-sug-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+  color: var(--color-creme-300);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.public-sug-sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16A34A;
+}
+
+.public-sug-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.public-sug-card {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.public-sug-card:hover {
+  border-color: rgba(168, 118, 31, 0.42);
+  transform: translateY(-2px);
+}
+
+.public-sug-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.public-sug-author {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.public-sug-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #B8862D, #D7AD58);
+  color: #FFFBF8;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.public-sug-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brown-950);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.public-sug-date {
+  font-size: 10.5px;
+  color: var(--color-creme-400);
+}
+
+.public-sug-ref {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--color-gold-500);
+  background: rgba(184, 134, 45, 0.12);
+  padding: 2px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.public-sug-body {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--color-creme-100);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.public-sug-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: rgba(253, 243, 237, 0.72);
+  border: 1px dashed rgba(145, 96, 62, 0.25);
+  color: var(--color-creme-300);
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------------
+   12. HIKING TRAILS ON INTERACTIVE MAP (مسارات الهايكنج الممتدة)
+   -------------------------------------------------------------------------- */
+.map-hiking-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #FDF3ED;
+  border: 1px solid rgba(21, 128, 61, 0.32);
+  color: #166534;
+  font-size: 12px;
+  font-weight: 700;
+  transition: all 0.22s ease;
+}
+
+.map-hiking-toggle-btn:hover {
+  background: rgba(21, 128, 61, 0.12);
+  border-color: #15803D;
+}
+
+.map-hiking-toggle-btn.active {
+  background: linear-gradient(135deg, #15803D, #16A34A);
+  border-color: #15803D;
+  color: #FFFBF8;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, 0.26);
+}
+
+.hiking-toggle-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.map-hiking-toggle-btn:not(.active) .hiking-toggle-count {
+  background: rgba(21, 128, 61, 0.14);
+  color: #15803D;
+}
+
+.map-hiking-bar {
+  padding: 12px 18px 14px;
+  background: linear-gradient(180deg, #FFFBF8, #F9ECE3);
+  border-bottom: 1px solid rgba(145, 96, 62, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.map-hiking-bar[hidden] {
+  display: none;
+}
+
+.map-hiking-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.map-hiking-bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-brown-950);
+}
+
+.map-hiking-bar-title svg {
+  color: #15803D;
+  flex-shrink: 0;
+}
+
+.map-hiking-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-creme-300);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.5px solid #FFFBF8;
+  box-shadow: 0 0 0 1px rgba(35, 20, 13, 0.2);
+}
+
+.legend-dot.start { background: #16A34A; }
+.legend-dot.end { background: #DC2626; }
+
+.legend-line {
+  width: 22px;
+  height: 4px;
+  border-radius: 4px;
+  display: inline-block;
+  background: linear-gradient(90deg, #16A34A, #D97706, #DC2626);
+}
+
+.map-hiking-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.map-hiking-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--color-brown-950);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.map-hiking-pill:hover {
+  border-color: var(--color-gold-400);
+  background: #FDF3ED;
+  transform: translateY(-1px);
+}
+
+.map-hiking-pill.active {
+  background: #23140D;
+  border-color: #23140D;
+  color: #FDF3ED;
+  box-shadow: 0 6px 16px rgba(35, 20, 13, 0.2);
+}
+
+.hiking-pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hiking-pill-code {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(184, 134, 45, 0.14);
+  color: var(--color-gold-500);
+}
+
+.map-hiking-pill.active .hiking-pill-code {
+  background: rgba(255, 251, 248, 0.18);
+  color: #F5DC8A;
+}
+
+.hiking-pill-dist {
+  font-size: 10.5px;
+  color: var(--color-creme-400);
+}
+
+.map-hiking-pill.active .hiking-pill-dist {
+  color: #E2CFC0;
+}
+
+.hiking-empty-note {
+  font-size: 12px;
+  color: var(--color-creme-300);
+}
+
+/* Trail Start & End Markers on Leaflet Map */
+.hiking-endpoint-marker {
+  background: transparent;
+  border: none;
+}
+
+.hiking-ep-pin {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.hiking-ep-pin .ep-core {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2.5px solid #FFFBF8;
+  box-shadow: 0 2px 8px rgba(35, 20, 13, 0.28);
+  transition: transform 0.2s ease;
+}
+
+.hiking-ep-pin:hover .ep-core,
+.hiking-ep-pin.is-focused .ep-core {
+  transform: scale(1.25);
+}
+
+.hiking-ep-pin.start .ep-core {
+  background: #15803D;
+}
+
+.hiking-ep-pin.end .ep-core {
+  background: #C2410C;
+}
+
+.hiking-ep-pin .ep-tag {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(3px);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-family: var(--font-arabic-body);
+  color: #FFFBF8;
+  box-shadow: 0 3px 10px rgba(35, 20, 13, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.hiking-ep-pin:hover .ep-tag,
+.hiking-ep-pin.is-focused .ep-tag {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+.hiking-ep-pin.start .ep-tag {
+  background: #15803D;
+}
+
+.hiking-ep-pin.end .ep-tag {
+  background: #C2410C;
+}
+
+.oman-hiking-polyline {
+  cursor: pointer;
+}
+
+.hiking-line-tooltip {
+  font-family: var(--font-arabic-body);
+  font-size: 11.5px;
+  color: var(--color-brown-950);
+}
+
+/* Rich Hiking Trail Popup */
+.hiking-trail-popup {
+  padding: 14px 14px 12px;
+  font-family: var(--font-arabic-body);
+  color: var(--color-brown-950);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hiking-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hiking-code-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #FFFBF8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.hiking-diff-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.hiking-diff-pill.diff-easy {
+  background: rgba(21, 128, 61, 0.12);
+  color: #166534;
+}
+
+.hiking-diff-pill.diff-moderate {
+  background: rgba(217, 119, 6, 0.14);
+  color: #9A3412;
+}
+
+.hiking-diff-pill.diff-hard {
+  background: rgba(185, 28, 28, 0.12);
+  color: #991B1B;
+}
+
+.hiking-popup-gov {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-gold-500);
+}
+
+.hiking-popup-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-brown-950);
+  line-height: 1.3;
+  margin: 0;
+}
+
+.hiking-popup-desc {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-creme-200);
+  margin: 0;
+}
+
+.hiking-endpoints-box {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.18);
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hiking-ep-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.hiking-ep-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.hiking-ep-dot.start { background: #16A34A; }
+.hiking-ep-dot.end { background: #DC2626; }
+
+.hiking-ep-lbl {
+  color: var(--color-creme-400);
+  margin-inline-end: 4px;
+}
+
+.hiking-ep-connector {
+  height: 10px;
+  border-inline-start: 2px dashed #B8862D;
+  margin-inline-start: 4px;
+}
+
+.hiking-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hiking-stat-cell {
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.16);
+  border-radius: 10px;
+  padding: 6px 7px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hiking-stat-cell span {
+  font-size: 10px;
+  color: var(--color-creme-400);
+}
+
+.hiking-stat-cell strong {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--color-brown-950);
+}
+
+.hiking-popup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-hiking-fit {
+  flex: 1;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #B8862D, #D3A348);
+  color: #FFFBF8;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.btn-hiking-gmaps {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  color: var(--color-brown-950);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Strip cards when Hiking category is selected */
+.hiking-strip-banner {
+  height: 62px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hiking-strip-code {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: #FFFBF8;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.hiking-strip-diff {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-brown-950);
+}

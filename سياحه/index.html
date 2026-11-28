@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://thumb.wikimedia.org https://upload.wikimedia.org https://server.arcgisonline.com; connect-src 'self' https://server.arcgisonline.com https://*.firebaseio.com https://*.firebasedatabase.app https://*.supabase.co https://api.jsonbin.io; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <title>مشروع جُمْ | JOM — رحلة سلطنة عُمان</title>
+  <meta name="description" content="مشروع جُمْ: دورة سياحية استكشافية متسلسلة عبر فصول وأصالة سلطنة عُمان: من أرض اللبان إلى قمم الجبال ورمال الصحراء ومضايق مسندم وكرم الضيافة.">
+  <meta name="theme-color" content="#FDF3ED">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="مشروع جُمْ | JOM — رحلة سلطنة عُمان">
+  <meta property="og:description" content="من أرض اللبان إلى شموخ القمم ودفء الضيافة العُمانية الأزلية">
+  <meta property="og:type" content="website">
+
+  <!-- Preconnect Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;500;600;700;800&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS for Oman Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/theme-cream.css" id="theme-light-stylesheet">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="page-coffee-cycle">
+
+  <!-- Subtle Film Grain Overlay -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- Ambient Dynamic Spotlight Glow (Follows active chapter) -->
+  <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       1. TOP FLOATING MENU (data-component="menu")
+       ====================================================================== -->
+  <div data-component="menu" role="banner">
+    <div class="menu-inner-container">
+      
+      <div class="menu-capsule">
+        <!-- Brand Link -->
+        <a href="#header" class="menu-brand-link" data-cursor="جُمْ">
+          <img src="assets/shell.png" class="menu-brand-shell" alt="shell" draggable="false">
+          <div class="menu-brand-text">
+            <span class="menu-brand-title">جُمْ</span>
+            <span class="menu-brand-sub">JOM</span>
+          </div>
+        </a>
+
+        <!-- Menu Quick Links -->
+        <ul class="menu-nav-links">
+          <li><a href="#steps" class="menu-nav-link" data-i18n="chapters">فصول الرحلة</a></li>
+          <li><a href="#iconic-places" class="menu-nav-link" data-i18n="iconicPlacesNav">أشهر المعالم</a></li>
+          <li><a href="#oman-map" class="menu-nav-link" data-i18n="mapNav">خريطة عُمان</a></li>
+          <li><a href="#custom-trip" class="menu-nav-link menu-nav-trip-link" data-cursor="رحلتي"><span data-i18n="planTrip">صمم رحلتك</span><span id="nav-trip-count" class="nav-trip-count" hidden>0</span></a></li>
+          <li><a href="#pre-footer" class="menu-nav-link" data-i18n="hospitality">الضيافة</a></li>
+        </ul>
+
+        <!-- Quick Custom Trip Button (Always visible incl. mobile) -->
+        <button id="menu-trip-btn" class="menu-trip-btn" aria-label="رحلتي الخاصة" data-cursor="رحلتي">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span id="menu-trip-badge" class="menu-trip-badge" hidden>0</span>
+        </button>
+
+        <!-- Instant Quick Search Button -->
+        <button id="menu-search-btn" class="menu-search-btn" aria-label="بحث فوري في المعالم" data-cursor="بحث">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span class="search-key-badge">K</span>
+        </button>
+
+        <!-- Ambient Audio Wave Button (button-audio) -->
+        <button id="menu-audio-btn" class="menu-audio-btn" aria-label="الصوت المحيطي" data-cursor="صوت">
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+          <span class="audio-bar"></span>
+        </button>
+
+        <!-- Light / Dark Theme Mode Switcher -->
+        <button type="button" id="menu-theme-btn" class="menu-theme-btn" aria-label="تبديل الوضع النهاري والليلي" aria-pressed="false" data-cursor="المظهر">
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+          </span>
+          <span class="theme-label" id="menu-theme-label">ليلي</span>
+        </button>
+
+        <!-- Global Multi-Language Dropdown Switcher (7 Languages) -->
+        <div class="menu-lang-wrapper" id="menu-lang-wrapper">
+          <button id="menu-lang-btn" class="menu-lang-btn" aria-label="تغيير اللغة" aria-expanded="false" data-cursor="اللغة">
+            <span class="lang-globe-icon">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </span>
+            <span id="current-lang-code">العربية</span>
+            <svg class="lang-chevron" width="10" height="10" viewBox="0 0 20 20" fill="currentColor">
+              <path d="m10 13 5-6H5l5 6z"/>
+            </svg>
+          </button>
+          
+          <div class="lang-dropdown-menu" id="lang-dropdown-menu">
+            <div class="lang-dropdown-header" data-i18n="selectLanguage">اختر لغة العرض (٢٤ لغة)</div>
+            <div class="lang-search-wrap">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="lang-search-input" class="lang-search-input" placeholder="ابحث عن لغة..." autocomplete="off">
+            </div>
+            <div class="lang-options-list" id="lang-options-list">
+              <button class="lang-option-btn active" data-lang="ar"><span class="lang-badge">AR</span><span class="lang-name">العربية</span><span class="lang-sub">سلطنة عُمان</span></button>
+              <button class="lang-option-btn" data-lang="en"><span class="lang-badge">EN</span><span class="lang-name">English</span><span class="lang-sub">International</span></button>
+              <button class="lang-option-btn" data-lang="fr"><span class="lang-badge">FR</span><span class="lang-name">Français</span><span class="lang-sub">France</span></button>
+              <button class="lang-option-btn" data-lang="de"><span class="lang-badge">DE</span><span class="lang-name">Deutsch</span><span class="lang-sub">Deutschland</span></button>
+              <button class="lang-option-btn" data-lang="es"><span class="lang-badge">ES</span><span class="lang-name">Español</span><span class="lang-sub">España</span></button>
+              <button class="lang-option-btn" data-lang="it"><span class="lang-badge">IT</span><span class="lang-name">Italiano</span><span class="lang-sub">Italia</span></button>
+              <button class="lang-option-btn" data-lang="pt"><span class="lang-badge">PT</span><span class="lang-name">Português</span><span class="lang-sub">Portugal</span></button>
+              <button class="lang-option-btn" data-lang="ru"><span class="lang-badge">RU</span><span class="lang-name">Русский</span><span class="lang-sub">Россия</span></button>
+              <button class="lang-option-btn" data-lang="zh"><span class="lang-badge">ZH</span><span class="lang-name">中文</span><span class="lang-sub">中国</span></button>
+              <button class="lang-option-btn" data-lang="ja"><span class="lang-badge">JA</span><span class="lang-name">日本語</span><span class="lang-sub">日本</span></button>
+              <button class="lang-option-btn" data-lang="ko"><span class="lang-badge">KO</span><span class="lang-name">한국어</span><span class="lang-sub">대한민국</span></button>
+              <button class="lang-option-btn" data-lang="tr"><span class="lang-badge">TR</span><span class="lang-name">Türkçe</span><span class="lang-sub">Türkiye</span></button>
+              <button class="lang-option-btn" data-lang="hi"><span class="lang-badge">HI</span><span class="lang-name">हिन्दी</span><span class="lang-sub">भारत</span></button>
+              <button class="lang-option-btn" data-lang="ur"><span class="lang-badge">UR</span><span class="lang-name">اردو</span><span class="lang-sub">پاکستان</span></button>
+              <button class="lang-option-btn" data-lang="fa"><span class="lang-badge">FA</span><span class="lang-name">فارسی</span><span class="lang-sub">ایران</span></button>
+              <button class="lang-option-btn" data-lang="id"><span class="lang-badge">ID</span><span class="lang-name">Indonesia</span><span class="lang-sub">Indonesia</span></button>
+              <button class="lang-option-btn" data-lang="ms"><span class="lang-badge">MS</span><span class="lang-name">Melayu</span><span class="lang-sub">Malaysia</span></button>
+              <button class="lang-option-btn" data-lang="nl"><span class="lang-badge">NL</span><span class="lang-name">Nederlands</span><span class="lang-sub">Nederland</span></button>
+              <button class="lang-option-btn" data-lang="pl"><span class="lang-badge">PL</span><span class="lang-name">Polski</span><span class="lang-sub">Polska</span></button>
+              <button class="lang-option-btn" data-lang="sv"><span class="lang-badge">SV</span><span class="lang-name">Svenska</span><span class="lang-sub">Sverige</span></button>
+              <button class="lang-option-btn" data-lang="th"><span class="lang-badge">TH</span><span class="lang-name">ไทย</span><span class="lang-sub">ประเทศไทย</span></button>
+              <button class="lang-option-btn" data-lang="el"><span class="lang-badge">EL</span><span class="lang-name">Ελληνικά</span><span class="lang-sub">Ελλάδα</span></button>
+              <button class="lang-option-btn" data-lang="sw"><span class="lang-badge">SW</span><span class="lang-name">Kiswahili</span><span class="lang-sub">East Africa</span></button>
+              <button class="lang-option-btn" data-lang="uk"><span class="lang-badge">UK</span><span class="lang-name">Українська</span><span class="lang-sub">Україна</span></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       2. PAGE HERO HEADER (data-component="header")
+       ====================================================================== -->
+  <header id="header" data-component="header">
+    
+    <!-- Ultra-Modern Live Oman Bar (Weather, Local Time & Safety) -->
+    <div class="header-live-bar" id="header-live-bar">
+      <div class="live-item">
+        <span class="live-dot pulse"></span>
+        <span id="live-weather">مسقط: ٢٦°م • مشمس ومعتدل</span>
+      </div>
+      <div class="live-sep">|</div>
+      <div class="live-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="live-clock">التوقيت في عُمان: 19:15</span>
+      </div>
+      <div class="live-sep">|</div>
+      <div class="live-item">
+        <span class="live-badge-peace">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:inline-block;vertical-align:-1px;margin-inline-end:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span id="live-safety-text">المركز الأول عالمياً للأمان والسلام</span>
+        </span>
+      </div>
+    </div>
+
+    <span class="header-badge-tag" data-i18n="badgeTitle">مشروع جُمْ السياحي • JOM TOURISM</span>
+    
+    <div data-component="font-pairing-title" class="title-1 title">
+      <h1 class="title">
+        <span><em>مشروع</em></span>
+        <span id="header-main-title">جُمْ</span>
+      </h1>
+    </div>
+
+    <p class="description" id="header-description">
+      جُمْ هي نبض عُمان الأصيل: من عراقة أرض اللبان، وشموخ جبال الحجر، وسكينة الرمال الذهبية، وهيبة المضايق البحرية... في رحلة استكشافية متسلسلة تتوجها روح الكرم والضيافة العمانية الخالدة.
+    </p>
+
+    <!-- Interactive Category Filter Bar -->
+    <div class="category-filter-wrapper" id="category-filter-container">
+      <div class="category-filter-scroll" id="category-filter-list">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ======================================================================
+       3. STEPS SECTION (data-component="steps")
+       ====================================================================== -->
+  <section id="steps" data-component="steps">
+
+    <!-- Steps List containing the Chapters -->
+    <ul class="steps-list" id="steps-list-container">
+      <!-- Injected dynamically by app.js for seamless bilingual rendering -->
+    </ul>
+
+  </section>
+
+  <!-- ======================================================================
+       3.5. OMAN ICONIC PLACES DIRECTORY (data-component="iconic-places")
+       خانة الوديان • خانة الكهوف • خانة الأسواق التجارية • خانة الأراضي الزراعية
+       مع درجات حرارة كل منطقة
+       ====================================================================== -->
+  <section id="iconic-places" class="iconic-places-section" data-component="iconic-places">
+    <div class="places-section-header">
+      
+      <div class="places-badge-wrapper">
+        <span class="live-pulse-dot"></span>
+        <span class="places-badge-text" data-i18n="iconicBadge">دليل معالم سلطنة عُمان الشامل • 24 وجهة استثنائية</span>
+      </div>
+
+      <h2 class="places-main-title" data-i18n="iconicTitle">أشهر معالم السلطنة: كنوز الطبيعة، الكهوف، والأسواق</h2>
+      <p class="places-main-desc" data-i18n="iconicDesc">
+        استكشف عُمان عبر ٤ خانات رئيسية توثق أروع الوديان الجارية، الكهوف الجيولوجية الأسطورية، الأسواق التراثية العريقة، والمدرجات الزراعية والواحات الخضراء — مع درجات الحرارة الحية لكل معلم.
+      </p>
+
+      <!-- Category Filter Tabs (الوديان، الكهوف، الأسواق، الأراضي الزراعية) -->
+      <div class="places-tabs-container">
+        <div class="places-tabs-bar" id="places-category-tabs">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Quick Search & Region Filters -->
+      <div class="places-controls-row">
+        <div class="places-search-input-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="places-search-field" placeholder="ابحث باسم الوادي، الكهف، السوق، أو المزرعة..." autocomplete="off">
+          <button id="places-search-clear" class="places-search-clear-btn" aria-label="مسح البحث">&#10005;</button>
+        </div>
+
+        <div class="places-region-chips" id="places-region-chips">
+          <button class="region-chip active" data-region="all">كل المحافظات</button>
+          <button class="region-chip" data-region="ظفار">محافظة ظفار</button>
+          <button class="region-chip" data-region="الداخلية">محافظة الداخلية</button>
+          <button class="region-chip" data-region="مسقط">محافظة مسقط</button>
+          <button class="region-chip" data-region="الشرقية">محافظة الشرقية</button>
+          <button class="region-chip" data-region="الباطنة">محافظة الباطنة</button>
+        </div>
+      </div>
+
+      <!-- Counter Badge -->
+      <div class="places-counter-summary" id="places-counter-summary">
+        <span id="places-count-num">24</span>
+        <span id="places-count-label">معلماً متوفراً مع درجات الحرارة</span>
+      </div>
+
+    </div>
+
+    <!-- Places Cards Grid -->
+    <div class="places-grid-wrapper">
+      <div class="places-cards-grid" id="places-cards-grid">
+        <!-- Rendered dynamically by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       3.8. INTERACTIVE OMAN MAP SECTION (data-component="oman-map")
+       خريطة سلطنة عُمان التفاعلية مع نقاط المعالم السياحية المتوفرة للسائح
+       ====================================================================== -->
+  <section id="oman-map" class="oman-map-section" data-component="oman-map">
+    <div class="map-section-header">
+      
+      <div class="map-badge-wrapper">
+        <span class="live-pulse-dot"></span>
+        <span class="map-badge-text" data-i18n="mapBadge">خريطة سياحية تفاعلية • ٧٥ معلماً ووجهة استثنائية</span>
+      </div>
+
+      <h2 class="map-main-title" data-i18n="mapTitle">خريطة سلطنة عُمان السياحية التفاعلية</h2>
+      <p class="map-main-desc" data-i18n="mapDesc">
+        استكشف جغرافية السلطنة العريقة عبر خريطة حيّة توضح أهم المعالم والوجهات السياحية المتاحة للسائح مع درجات الحرارة ومواقعها الدقيقة — انقر على أي نقطة للاستكشاف أو حلّق مباشرة لأي محافظة.
+      </p>
+
+      <!-- Category Filter Tabs -->
+      <div class="map-filters-row">
+        <div class="map-category-pills" id="map-category-pills">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Quick Governorates Jump Row -->
+      <div class="map-regions-row">
+        <span class="map-regions-label" data-i18n="mapQuickJump">الانتقال السريع للمحافظة:</span>
+        <div class="map-region-chips" id="map-region-chips">
+          <button class="map-region-chip active" data-region="all" data-cursor="السلطنة">كل عُمان</button>
+          <button class="map-region-chip" data-region="muscat" data-cursor="مسقط">محافظة مسقط</button>
+          <button class="map-region-chip" data-region="dhofar" data-cursor="ظفار">محافظة ظفار (صلالة)</button>
+          <button class="map-region-chip" data-region="wusta" data-cursor="الوسطى">محافظة الوسطى (الدقم)</button>
+          <button class="map-region-chip" data-region="dakhiliyah" data-cursor="الداخلية">محافظة الداخلية (نزوى)</button>
+          <button class="map-region-chip" data-region="sharqiyah" data-cursor="الشرقية">محافظة الشرقية (وهيبة)</button>
+          <button class="map-region-chip" data-region="musandam" data-cursor="مسندم">محافظة مسندم (خصب)</button>
+          <button class="map-region-chip" data-region="batinah" data-cursor="الباطنة">محافظة الباطنة</button>
+          <button class="map-region-chip" data-region="dhahirah" data-cursor="الظاهرة">محافظة الظاهرة</button>
+          <button class="map-region-chip" data-region="buraimi" data-cursor="البريمي">محافظة البريمي</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Map Stage & Controls -->
+    <div class="map-stage-wrapper">
+      
+      <!-- Top Action Bar -->
+      <div class="map-action-bar">
+        <div class="map-stat-badge">
+          <span class="stat-pulse"></span>
+          <span id="map-points-count">75</span>
+          <span id="map-stat-caption" data-i18n="mapVisiblePoints">معلماً سياحياً متاحاً للسائح</span>
+        </div>
+
+        <div class="map-style-toggles">
+          <button class="map-layer-btn active" data-layer="street" data-cursor="عادية">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+            <span data-i18n="mapLayerStreet">خريطة عادية</span>
+          </button>
+          <button class="map-layer-btn" data-layer="satellite" data-cursor="أقمار">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+            <span data-i18n="mapLayerSatellite">أقمار صناعية</span>
+          </button>
+          <button class="map-layer-btn" data-layer="topo" data-cursor="تضاريس">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+            <span data-i18n="mapLayerTopo">تضاريس طبيعية</span>
+          </button>
+        </div>
+
+        <button type="button" class="map-hiking-toggle-btn active" id="map-hiking-toggle" aria-pressed="true" data-cursor="هايكنج">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 17l5-5 4 4 9-9"></path>
+            <polyline points="15 7 21 7 21 13"></polyline>
+          </svg>
+          <span id="map-hiking-toggle-label">مسارات الهايكنج</span>
+          <span class="hiking-toggle-count" id="map-hiking-count">10</span>
+        </button>
+
+        <button class="map-reset-btn" id="map-reset-btn" data-cursor="إعادة ضبط">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span data-i18n="mapResetView">إعادة ضبط النطاق</span>
+        </button>
+      </div>
+
+      <!-- Active Custom Trip Route Banner (Hidden until route is drawn) -->
+      <div id="map-route-banner" class="map-route-banner" hidden>
+        <div class="map-route-banner-info">
+          <span class="map-route-dot"></span>
+          <span id="map-route-banner-text">مسار رحلتك الخاصة معروض على الخريطة</span>
+        </div>
+        <div class="map-route-banner-actions">
+          <a href="#custom-trip" class="map-route-edit-btn" id="map-route-edit-btn">تعديل المناطق</a>
+          <button type="button" class="map-route-clear-btn" id="map-route-clear-btn">إخفاء المسار</button>
+        </div>
+      </div>
+
+      <!-- Hiking Trails Quick Selector Strip (مسارات الهايكنج الممتدة من البداية إلى النهاية) -->
+      <div id="map-hiking-bar" class="map-hiking-bar">
+        <div class="map-hiking-bar-head">
+          <span class="map-hiking-bar-title" id="map-hiking-bar-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="5" cy="18" r="2.5"></circle>
+              <circle cx="19" cy="6" r="2.5"></circle>
+              <path d="M7 16.5C11 13 13 11 17 7.5"></path>
+            </svg>
+            <span>مسارات الهايكنج (اضغط على أي مسار لعرض خطه الممتد من البداية إلى النهاية):</span>
+          </span>
+          <div class="map-hiking-legend" id="map-hiking-legend">
+            <span class="legend-chip"><i class="legend-dot start"></i><span>بداية المسار</span></span>
+            <span class="legend-chip"><i class="legend-line"></i><span>خط المسار الممتد</span></span>
+            <span class="legend-chip"><i class="legend-dot end"></i><span>نهاية المسار</span></span>
+          </div>
+        </div>
+        <div class="map-hiking-pills" id="map-hiking-pills"></div>
+      </div>
+
+      <!-- Main Leaflet Map -->
+      <div id="oman-map-canvas" class="oman-map-canvas" aria-label="خريطة سلطنة عُمان السياحية التفاعلية"></div>
+
+      <!-- Quick Interactive Drawer / Carousel for Touristic Points -->
+      <div class="map-tourist-strip-container">
+        <div class="map-strip-title-row">
+          <div class="strip-title-text">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span data-i18n="mapStripTitle">أبرز الوجهات السياحية (اضغط للتحليق المباشر للموقع):</span>
+          </div>
+          <div class="strip-controls">
+            <button id="map-strip-scroll-prev" class="strip-nav-btn" aria-label="السابق">&#10094;</button>
+            <button id="map-strip-scroll-next" class="strip-nav-btn" aria-label="التالي">&#10095;</button>
+          </div>
+        </div>
+        
+        <div class="map-tourist-strip" id="map-tourist-strip">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       3.9. CUSTOM PRIVATE TRIP DESIGNER (data-component="custom-trip")
+       صمم رحلتك الخاصة واختر المناطق والمعالم التي تريدها في سلطنة عُمان
+       ====================================================================== -->
+  <section id="custom-trip" class="custom-trip-section" data-component="custom-trip">
+    <div class="custom-trip-header">
+      <div class="custom-trip-badge-wrapper">
+        <span class="live-pulse-dot"></span>
+        <span class="custom-trip-badge-text" data-i18n="customTripBadge">مصمم الرحلات الخاصة • اختر مناطقك بنفسك</span>
+      </div>
+
+      <h2 class="custom-trip-main-title" data-i18n="customTripTitle">صمم رحلتك الخاصة في سلطنة عُمان</h2>
+      <p class="custom-trip-main-desc" data-i18n="customTripDesc">
+        اختر المناطق والمعالم التي ترغب بزيارتها من جميع محافظات السلطنة، رتّب محطاتك بحرية أو دع النظام يرتبها جغرافياً، واستعرض جدولك اليومي ومسارك المباشر على الخريطة.
+      </p>
+
+      <!-- Quick Starter Inspiration Presets -->
+      <div class="trip-starters-bar" id="trip-starters-bar">
+        <span class="trip-starters-label" id="trip-starters-label">بدايات سريعة مقترحة:</span>
+        <div class="trip-starters-list" id="trip-starters-list">
+          <!-- Populated by planner.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Column Interactive Custom Trip Studio -->
+    <div class="custom-trip-studio">
+
+      <!-- Column 1: Area & Landmark Picker -->
+      <div class="trip-picker-panel">
+        <div class="trip-picker-top">
+          <div class="trip-search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="trip-place-search" placeholder="ابحث عن منطقة أو معلم... (مثال: نزوى، صلالة، وادي شاب، خصب)" autocomplete="off">
+            <button type="button" id="trip-search-clear" class="trip-search-clear" aria-label="مسح البحث">&#10005;</button>
+          </div>
+
+          <button type="button" id="trip-filter-selected-btn" class="trip-filter-selected-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="trip-filter-selected-label">عرض المختارة فقط</span>
+          </button>
+        </div>
+
+        <!-- Governorate Filter Chips -->
+        <div class="trip-filter-group">
+          <div class="trip-gov-chips" id="trip-gov-chips">
+            <!-- Populated by planner.js -->
+          </div>
+        </div>
+
+        <!-- Category Filter Chips -->
+        <div class="trip-filter-group">
+          <div class="trip-cat-chips" id="trip-cat-chips">
+            <!-- Populated by planner.js -->
+          </div>
+        </div>
+
+        <!-- Results Status Bar -->
+        <div class="trip-picker-status-row">
+          <div class="trip-picker-count" id="trip-picker-count">٧٥ منطقة متاحة للاختيار</div>
+          <button type="button" class="trip-select-filtered-btn" id="trip-select-filtered-btn">+ تحديد الظاهر</button>
+        </div>
+
+        <!-- Selectable Areas Grid -->
+        <div class="trip-places-grid" id="trip-places-grid">
+          <!-- Populated dynamically by planner.js -->
+        </div>
+      </div>
+
+      <!-- Column 2: My Private Trip Summary, Route Order & Generated Schedule -->
+      <aside class="trip-builder-panel" aria-label="ملخص رحلتي الخاصة">
+        <div class="trip-builder-head">
+          <div class="trip-name-box">
+            <label for="custom-trip-name" class="trip-name-label" id="trip-name-label">اسم رحلتك الخاصة</label>
+            <input type="text" id="custom-trip-name" class="trip-name-input" placeholder="مثال: رحلتي الخاصة في سلطنة عُمان" maxlength="60">
+          </div>
+          <button type="button" id="trip-clear-all-btn" class="trip-clear-all-btn" title="مسح جميع المناطق">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span id="trip-clear-all-label">مسح الكل</span>
+          </button>
+        </div>
+
+        <!-- Live Trip Metrics -->
+        <div class="trip-metrics-strip" id="trip-metrics-strip">
+          <div class="trip-metric-box">
+            <span class="trip-metric-val" id="metric-stops-val">0</span>
+            <span class="trip-metric-lbl" id="metric-stops-lbl">منطقة مختارة</span>
+          </div>
+          <div class="trip-metric-box">
+            <span class="trip-metric-val" id="metric-govs-val">0</span>
+            <span class="trip-metric-lbl" id="metric-govs-lbl">محافظة</span>
+          </div>
+          <div class="trip-metric-box">
+            <span class="trip-metric-val" id="metric-days-val">0</span>
+            <span class="trip-metric-lbl" id="metric-days-lbl">أيام مقترحة</span>
+          </div>
+          <div class="trip-metric-box">
+            <span class="trip-metric-val" id="metric-dist-val">0</span>
+            <span class="trip-metric-lbl" id="metric-dist-lbl">كم تقريباً</span>
+          </div>
+        </div>
+
+        <!-- Duration & Pace Controls -->
+        <div class="trip-settings-row">
+          <div class="trip-days-control">
+            <span class="trip-ctrl-label" id="trip-days-ctrl-label">مدة الرحلة:</span>
+            <div class="trip-stepper">
+              <button type="button" id="trip-days-dec" class="trip-step-btn" aria-label="تقليل الأيام">−</button>
+              <span id="trip-days-display" class="trip-days-display">تلقائي</span>
+              <button type="button" id="trip-days-inc" class="trip-step-btn" aria-label="زيادة الأيام">+</button>
+            </div>
+            <button type="button" id="trip-days-auto-btn" class="trip-auto-pill active">تلقائي</button>
+          </div>
+
+          <div class="trip-pace-control">
+            <span class="trip-ctrl-label" id="trip-pace-ctrl-label">وتيرة الرحلة:</span>
+            <div class="trip-pace-pills" id="trip-pace-pills">
+              <button type="button" class="trip-pace-pill" data-pace="relaxed">مسترخية</button>
+              <button type="button" class="trip-pace-pill active" data-pace="balanced">متوازنة</button>
+              <button type="button" class="trip-pace-pill" data-pace="packed">مكثفة</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Builder View Tabs & Route Tools -->
+        <div class="trip-builder-toolbar">
+          <div class="trip-view-tabs">
+            <button type="button" class="trip-view-tab active" data-view="stops" id="tab-view-stops">المناطق المختارة</button>
+            <button type="button" class="trip-view-tab" data-view="schedule" id="tab-view-schedule">الجدول اليومي</button>
+          </div>
+
+          <div class="trip-smart-tools">
+            <button type="button" class="trip-tool-btn" id="trip-optimize-btn" title="ترتيب المحطات لأقصر مسافة جغرافية">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+              </svg>
+              <span id="trip-optimize-label">ترتيب ذكي</span>
+            </button>
+            <button type="button" class="trip-tool-btn gold" id="trip-show-map-btn" title="رسم مسار رحلتك على خريطة عُمان">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+                <line x1="8" y1="2" x2="8" y2="18"></line>
+                <line x1="16" y1="6" x2="16" y2="22"></line>
+              </svg>
+              <span id="trip-show-map-label">عرض على الخريطة</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Content Area (Selected Stops List OR Day-by-Day Schedule) -->
+        <div class="trip-builder-content" id="trip-builder-content">
+          <!-- Populated dynamically by planner.js -->
+        </div>
+
+        <!-- Export & Share Actions -->
+        <div class="trip-builder-actions">
+          <button type="button" id="custom-whatsapp-btn" class="btn-whatsapp-plan trip-action-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.969.54 1.838.82 2.791.82 3.181 0 5.767-2.586 5.768-5.766 0-3.18-2.586-5.766-5.767-5.766zm9.969 5.766c0 5.514-4.486 10-10 10-1.745 0-3.383-.454-4.819-1.246l-5.181 1.358 1.385-5.062c-.896-1.498-1.385-3.228-1.385-5.05 0-5.514 4.486-10 10-10s10 4.486 10 10z"/>
+            </svg>
+            <span id="custom-whatsapp-label">مشاركة واتساب</span>
+          </button>
+          <button type="button" id="custom-companies-btn" class="btn-companies-plan trip-action-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+            </svg>
+            <span id="custom-companies-label">شركات تستقبل رحلتك</span>
+          </button>
+          <button type="button" id="custom-copy-btn" class="btn-secondary-plan trip-action-btn">نسخ المسار</button>
+          <button type="button" id="custom-print-btn" class="btn-secondary-plan trip-action-btn">طباعة / PDF</button>
+        </div>
+      </aside>
+
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       4. PRE-FOOTER (data-component="pre-footer")
+       ====================================================================== -->
+  <section id="pre-footer" data-component="pre-footer">
+    <div class="pre-footer-card">
+      <div class="pre-footer-bg"></div>
+      <span class="pre-footer-badge" data-i18n="preFooterBadge">خاتمة الرحلة</span>
+      <h2 class="pre-footer-title" data-i18n="preFooterTitle">أكثر من ٥٠٠٠ عام من الأصالة والضيافة</h2>
+      <p class="pre-footer-desc" data-i18n="preFooterDesc">
+        كل وادٍ يروي قصة، وكل فنجان قهوة تفوح بالزعفران والهيل يرحّب بك كأحد أهل الدار. اكتشف سلطنة عُمان كما لم تعهدها من قبل.
+      </p>
+      <div style="margin-top: 10px; position: relative; z-index: 2;">
+        <button class="btn-discover" data-component="button" data-action="open-planner">
+          <div class="icon-wrapper">
+            <svg viewBox="0 0 20 20" fill="none"><path fill="currentColor" d="m11.09 3.3 5.333 6.133-5.307 6.16 1.04 1.04 7.306-7.2-7.333-7.2zm6.293 5.226H1.595v1.867h15.787z"/></svg>
+          </div>
+          <span class="label-text" data-i18n="planTrip">صمم جدول رحلتك الآن</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       5. FOOTER (data-component="footer")
+       ====================================================================== -->
+  <footer data-component="footer">
+    <div class="footer-top-row">
+      <div class="footer-brand-block"><span class="footer-brand-emblem">جُمْ</span><span class="footer-brand-sub-en">JOM</span></div>
+      <ul class="footer-links">
+        <li><a href="#steps" data-i18n="chapters">الفصول</a></li>
+        <li><a href="#iconic-places" data-i18n="iconicPlacesNav">أشهر المعالم</a></li>
+        <li><a href="#oman-map" data-i18n="mapNav">خريطة عُمان</a></li>
+        <li><a href="#pre-footer" data-i18n="hospitality">الضيافة</a></li>
+        <li><a href="#" data-action="open-planner" data-i18n="planTrip">مخطط الرحلة</a></li>
+      </ul>
+    </div>
+
+    <!-- Bottom Suggestions Box (صندوق تقديم الاقتراحات) -->
+    <div class="footer-suggestions-card" id="suggestions-box">
+      <div class="suggestions-head">
+        <div class="suggestions-title-wrap">
+          <span class="suggestions-badge" id="suggestions-badge">شاركنا رأيك • SUGGESTIONS</span>
+          <h3 class="suggestions-title" id="suggestions-title">هل لديك اقتراح لتطوير مشروع جُمْ؟</h3>
+          <p class="suggestions-desc" id="suggestions-desc">اكتب اسمك واقتراحك أدناه ليصل مباشرة إلى إدارة مشروع جُمْ.</p>
+        </div>
+        <div class="suggestions-shield-badge" id="suggestions-shield-text">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+          <span>إرسال آمن وموثّق</span>
+        </div>
+      </div>
+
+      <form id="site-suggestion-form" class="suggestions-form" autocomplete="off" novalidate>
+        <!-- Hidden Anti-Bot Honeypot -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="suggestion-hp">Website</label>
+          <input type="text" id="suggestion-hp" name="website_url" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="sug-input-group">
+          <label for="suggestion-name" id="suggestion-name-label">الاسم</label>
+          <input type="text" id="suggestion-name" name="name" maxlength="60" placeholder="اكتب اسمك هنا..." required>
+        </div>
+
+        <div class="sug-input-group">
+          <div class="sug-label-row">
+            <label for="suggestion-message" id="suggestion-message-label">اقتراحك</label>
+            <span class="sug-char-count" id="suggestion-char-count">0 / 600</span>
+          </div>
+          <textarea id="suggestion-message" name="message" rows="3" maxlength="600" placeholder="اكتب اقتراحك أو فكرتك لتطوير الموقع..." required></textarea>
+        </div>
+
+        <div id="suggestion-feedback" class="suggestion-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="sug-submit-row">
+          <button type="submit" id="suggestion-submit-btn" class="btn-suggestion-submit">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+            <span id="suggestion-submit-label">إرسال الاقتراح</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="footer-bottom-row">
+      <span data-i18n="copyright">© 2026 مشروع جُمْ — رحلة سلطنة عُمان</span>
+      <span>OMAN HERITAGE & TOURISM</span>
+    </div>
+
+    <!-- Live Website Visitors Counter Bar -->
+    <div class="footer-visitors-bar" id="site-visitors-box" aria-label="إحصائيات زوار الموقع">
+      <div class="visitors-pill">
+        <span class="visitors-live-dot"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        <span class="visitors-label" id="visitors-total-label">إجمالي زوار الموقع:</span>
+        <strong class="visitors-count-num" id="site-visitors-count">14,820</strong>
+        <span class="visitors-unit" id="visitors-unit-label">زائر</span>
+      </div>
+      <div class="visitors-meta-sep" aria-hidden="true">•</div>
+      <div class="visitors-sub-stat">
+        <span id="visitors-today-label">زوار اليوم:</span>
+        <strong id="site-visitors-today">148</strong>
+      </div>
+      <div class="visitors-meta-sep" aria-hidden="true">•</div>
+      <div class="visitors-sub-stat">
+        <span id="visitors-you-label">زيارتك رقم:</span>
+        <strong id="site-visitors-personal">1</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       6. FLOATING COFFEE CYCLE SELECTOR 2.0 (data-component="coffee-cycle-selector")
+       Fixed at bottom center: circular thumbnails, active indicator, chevrons & counter
+       ====================================================================== -->
+  <div data-component="coffee-cycle-selector" aria-label="محدد فصول الرحلة">
+    <div class="inner">
+      
+      <!-- Prev Button -->
+      <button class="selector-nav-btn" id="selector-prev-btn" aria-label="الفصل السابق" data-cursor="السابق">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path d="m7.802 10 5.573-6.389L12.288 2.5 4.625 10l7.635 7.5 1.087-1.083z"/>
+        </svg>
+      </button>
+
+      <!-- Center Thumbnails & Active Label -->
+      <div class="selector-center">
+        <!-- Thumbnails Container -->
+        <div class="selector-media-wrapper" id="selector-thumbnails-container">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Active Chapter Title and Counter -->
+        <div class="selector-content-wrapper">
+          <div class="selector-top-row">
+            <span class="selector-page-roman" id="selector-active-roman">الفصل الأول</span>
+            <span class="selector-counter-badge" id="selector-counter-badge">01 / 05</span>
+          </div>
+          <span class="selector-page-title" id="selector-active-title">أرض اللبان والضباب</span>
+        </div>
+      </div>
+
+      <!-- Next Button -->
+      <button class="selector-nav-btn" id="selector-next-btn" aria-label="الفصل التالي" data-cursor="التالي">
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <path d="m12.198 10-5.573-6.389L7.712 2.5l7.663 7.5-7.635 7.5-1.087-1.083z"/>
+        </svg>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       7. SLIDE-OUT CHAPTER DETAILS DRAWER 2.0
+       ====================================================================== -->
+  <div id="drawer-backdrop" class="drawer-overlay" aria-hidden="true"></div>
+  
+  <div id="chapter-drawer" class="chapter-drawer" role="dialog" aria-modal="true">
+    <div class="drawer-header">
+      <div class="drawer-header-info">
+        <span class="drawer-header-subtitle" id="drawer-subtitle">الفصل الأول</span>
+        <span class="drawer-header-title" id="drawer-title">أرض اللبان والضباب الأسطوري</span>
+      </div>
+      <button class="drawer-close-btn" id="drawer-close-btn" aria-label="إغلاق" data-cursor="إغلاق">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <!-- Drawer Navigation Tabs -->
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-drawer-tab="landmarks">المعالم البارزة</button>
+      <button class="drawer-tab" data-drawer-tab="experiences">التجارب الحصرية</button>
+      <button class="drawer-tab" data-drawer-tab="gallery">معرض الصور</button>
+      <button class="drawer-tab" data-drawer-tab="weather">الطقس والمواسم</button>
+    </div>
+
+    <div class="drawer-body" id="drawer-body">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       8. TRIP PLANNER MODAL 2.0
+       ====================================================================== -->
+  <div id="planner-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="planner-header-title-box">
+          <span class="planner-badge">OMAN TRAVEL CONCIERGE</span>
+          <h3 data-i18n="plannerTitle">صمم جدول رحلتك المخصص في عُمان</h3>
+        </div>
+        <button class="drawer-close-btn" id="modal-close-btn" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Planner Mode Switcher: My Custom Trip vs Suggested Presets -->
+        <div class="planner-mode-switcher">
+          <button type="button" class="planner-mode-btn active" data-planner-mode="custom" id="planner-mode-custom-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="planner-mode-custom-label">رحلتي الخاصة</span>
+            <span id="modal-custom-count" class="modal-mode-badge">0</span>
+          </button>
+          <button type="button" class="planner-mode-btn" data-planner-mode="presets" id="planner-mode-presets-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span id="planner-mode-presets-label">مسارات جاهزة مقترحة</span>
+          </button>
+        </div>
+
+        <!-- Duration Tabs (Shown for Presets mode) -->
+        <div class="modal-tabs duration-tabs" id="modal-duration-tabs">
+          <button class="modal-tab" data-duration="3">
+            <span class="tab-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
+            <span>٣ أيام (عطلة نهاية أسبوع)</span>
+          </button>
+          <button class="modal-tab active" data-duration="7">
+            <span class="tab-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></span>
+            <span>٧ أيام (المسار الكلاسيكي)</span>
+          </button>
+          <button class="modal-tab" data-duration="10">
+            <span class="tab-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19h18"/><path d="M3 7l4 7 5-8 5 8 4-7"/></svg></span>
+            <span>١٠ أيام (الدورة الشاملة)</span>
+          </button>
+        </div>
+
+        <div class="itinerary-timeline">
+          <!-- Populated by planner.js -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="whatsapp-itinerary-btn" class="btn-whatsapp-plan" style="height: 44px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.668-.699c.969.54 1.838.82 2.791.82 3.181 0 5.767-2.586 5.768-5.766 0-3.18-2.586-5.766-5.767-5.766zm9.969 5.766c0 5.514-4.486 10-10 10-1.745 0-3.383-.454-4.819-1.246l-5.181 1.358 1.385-5.062c-.896-1.498-1.385-3.228-1.385-5.05 0-5.514 4.486-10 10-10s10 4.486 10 10z"/>
+          </svg>
+          <span>مشاركة عبر واتساب</span>
+        </button>
+        <button id="modal-companies-btn" class="btn-companies-plan" style="height: 44px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          <span id="modal-companies-label">شركات تستقبل رحلتك</span>
+        </button>
+        <button id="copy-itinerary-btn" class="btn-secondary-plan" style="height: 44px;">نسخ المسار</button>
+        <button id="print-itinerary-btn" data-component="button" style="height: 44px;">
+          <span class="label-text">طباعة أو حفظ PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       8.5. HOSTING TOUR COMPANIES MODAL (الشركات القادرة على استقبال رحلتك)
+       ====================================================================== -->
+  <div id="companies-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-content companies-modal-content">
+      <div class="modal-header">
+        <div class="planner-header-title-box">
+          <span class="planner-badge" id="companies-modal-badge">OMAN TOUR OPERATORS • PARTNERS SHOWCASE</span>
+          <h3 id="companies-modal-title">الشركات السياحية القادرة على استقبال رحلتك</h3>
+        </div>
+        <button class="drawer-close-btn" id="companies-close-btn" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body companies-modal-body">
+        <div class="companies-trip-summary" id="companies-trip-summary">
+          <!-- Populated dynamically by planner.js -->
+        </div>
+
+        <div class="companies-filter-row">
+          <div class="companies-filter-pills">
+            <button type="button" class="companies-filter-pill active" data-co-filter="matched" id="co-filter-matched">تغطي مسار رحلتك</button>
+            <button type="button" class="companies-filter-pill" data-co-filter="full" id="co-filter-full">تغطية كاملة 100%</button>
+            <button type="button" class="companies-filter-pill" data-co-filter="all" id="co-filter-all">جميع الشركات</button>
+          </div>
+          <span class="companies-disclaimer-note" id="companies-disclaimer-note">* أسماء وعروض شركات افتراضية للعرض والتجربة</span>
+        </div>
+
+        <div class="companies-cards-list" id="companies-cards-list">
+          <!-- Populated dynamically by planner.js -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       9. INSTANT SEARCH & QUICK-JUMP PALETTE (Command + K)
+       ====================================================================== -->
+  <div id="search-modal" class="modal-overlay search-palette-overlay" role="dialog" aria-modal="true">
+    <div class="search-palette-box">
+      <div class="search-input-wrapper">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="palette-search-input" placeholder="ابحث في معالم وتجارب عُمان... (مثال: دربات، جبل شمس، وهيبة، مسندم)" autocomplete="off">
+        <button id="search-close-btn" class="search-clear-btn" aria-label="إغلاق">&#10005;</button>
+      </div>
+
+      <!-- Quick Filter Tags -->
+      <div class="search-quick-tags">
+        <span class="quick-tag-label">اقتراحات سريعة:</span>
+        <button class="quick-tag-btn" data-query="دربات">وادي دربات</button>
+        <button class="quick-tag-btn" data-query="نزوى">قلعة نزوى</button>
+        <button class="quick-tag-btn" data-query="شمس">جبل شمس</button>
+        <button class="quick-tag-btn" data-query="وهيبة">رمال وهيبة</button>
+        <button class="quick-tag-btn" data-query="دلافين">دلافين مسندم</button>
+      </div>
+
+      <!-- Results List -->
+      <div class="search-results-list" id="search-results-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       10. IMMERSIVE LIGHTBOX MODAL (Full Resolution Photo Viewing)
+       ====================================================================== -->
+  <div id="lightbox-modal" class="lightbox-overlay" role="dialog" aria-modal="true">
+    <button class="lightbox-close-btn" id="lightbox-close-btn" aria-label="إغلاق المعاينة">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="lightbox-content">
+      <img src="" alt="" id="lightbox-image" class="lightbox-img">
+      <div class="lightbox-meta">
+        <h4 id="lightbox-title">عنوان الصورة</h4>
+        <p id="lightbox-desc">وصف الصورة</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Trip Notification Toast -->
+  <div id="trip-toast" class="trip-toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <!-- Leaflet Interactive Map Engine -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/security.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cursor.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
