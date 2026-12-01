@@ -1,0 +1,12 @@
+{
+  "name": "jom-company",
+  "private": true,
+  "description": "JOM website + backend (local: npm start, Vercel: api/handler.js + Upstash Redis)",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "npm --prefix backend start",
+    "build": "node backend/scripts/build-static.js"
+  }
+}
