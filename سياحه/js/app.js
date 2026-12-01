@@ -2698,6 +2698,7 @@ class OmanCycleApp {
       todayCount: 147,
       personalVisits: 0
     };
+    let isNewSession = false;
 
     try {
       const saved = localStorage.getItem(storageKey);
@@ -2718,7 +2719,8 @@ class OmanCycleApp {
       }
 
       // Increment once per browser session
-      if (!sessionStorage.getItem(sessionKey)) {
+      isNewSession = !sessionStorage.getItem(sessionKey);
+      if (isNewSession) {
         stats.total += 1;
         stats.todayCount += 1;
         stats.personalVisits += 1;
@@ -2741,8 +2743,24 @@ class OmanCycleApp {
     if (todayEl) todayEl.textContent = formatNum(stats.todayCount);
     if (personalEl) personalEl.textContent = formatNum(stats.personalVisits);
 
+    // When the JOM backend is running, show the real shared visitor counts
+    let animated = false;
+    const sec = window.JomSecurity;
+    if (sec && sec.api) {
+      sec.api.available().then(async (up) => {
+        if (!up) return;
+        const res = await sec.api.request("POST", "/visits", { newSession: isNewSession });
+        if (!res.ok || typeof res.data.total !== "number") return;
+        stats.total = res.data.total;
+        stats.todayCount = res.data.today;
+        if (todayEl) todayEl.textContent = formatNum(stats.todayCount);
+        if (animated || !box || !("IntersectionObserver" in window)) countEl.textContent = formatNum(stats.total);
+      }).catch(() => {});
+    }
+
     // Smooth count-up animation when footer scrolls into view
     const animateTotal = () => {
+      animated = true;
       const target = stats.total;
       const start = Math.max(0, target - 65);
       const duration = 900;
@@ -2818,8 +2836,10 @@ class OmanCycleApp {
       feedbackEl.hidden = false;
     };
 
-    form.addEventListener("submit", (e) => {
+    let submitting = false;
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (submitting) return;
       const isAr = this.currentLanguage === "ar";
 
       // Anti-bot honeypot & speed guard
@@ -2831,11 +2851,17 @@ class OmanCycleApp {
 
       if (!window.JomSecurity || !window.JomSecurity.vault) return;
 
-      const res = window.JomSecurity.vault.addSuggestion({
-        name: nameInput.value,
-        message: msgInput.value,
-        lang: this.currentLanguage
-      });
+      submitting = true;
+      let res;
+      try {
+        res = await window.JomSecurity.vault.submitSuggestion({
+          name: nameInput.value,
+          message: msgInput.value,
+          lang: this.currentLanguage
+        });
+      } finally {
+        submitting = false;
+      }
 
       if (!res.ok) {
         if (res.error === "name_short") {

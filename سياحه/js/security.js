@@ -649,6 +649,52 @@
     } catch (e) {}
   }
 
+  /* --------------------------------------------------------------------------
+     JOM BACKEND API (used automatically when the site is served by backend/server.js)
+     -------------------------------------------------------------------------- */
+  const API_BASE = (global.JOM_API_BASE || "/api").replace(/\/+$/, "");
+  let serverProbe = null;
+
+  function detectServer() {
+    if (serverProbe) return serverProbe;
+    const proto = global.location ? global.location.protocol : "";
+    if ((proto !== "http:" && proto !== "https:") || typeof fetch !== "function") {
+      serverProbe = Promise.resolve(false);
+      return serverProbe;
+    }
+    serverProbe = (async () => {
+      try {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+        const res = await fetch(`${API_BASE}/health`, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return false;
+        const data = await res.json();
+        return Boolean(data && data.ok && data.service === "jom-backend");
+      } catch (e) {
+        return false;
+      }
+    })();
+    return serverProbe;
+  }
+
+  async function apiRequest(method, path, body) {
+    const opts = { method, credentials: "same-origin", cache: "no-store", headers: {} };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    const res = await fetch(`${API_BASE}${path}`, opts);
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { status: res.status, ok: res.ok, data: data || {} };
+  }
+
+  const api = {
+    available: detectServer,
+    request: apiRequest
+  };
+
   const JomSecurity = {
     pbkdf2Sha256Hex,
     sha256HexSync,
@@ -656,8 +702,29 @@
     randomHex,
     sanitizeText,
     escapeHtml,
+    api,
 
     vault: {
+      /**
+       * Submit a visitor suggestion. Sends it to the JOM backend when available,
+       * otherwise falls back to the browser-only vault (addSuggestion).
+       */
+      async submitSuggestion({ name, message, lang = "ar" }) {
+        if (await detectServer()) {
+          try {
+            const res = await apiRequest("POST", "/suggestions", { name, message, lang });
+            if (res.ok && res.data.ok) return { ok: true, item: res.data.item };
+            if (res.data && res.data.error) {
+              return { ok: false, error: res.data.error, waitSec: res.data.waitSec };
+            }
+            return { ok: false, error: "server_error" };
+          } catch (e) {
+            return { ok: false, error: "network_error" };
+          }
+        }
+        return JomSecurity.vault.addSuggestion({ name, message, lang });
+      },
+
       storageKey: VAULT_KEY,
 
       getCloudStatus() {

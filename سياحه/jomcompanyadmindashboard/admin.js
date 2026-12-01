@@ -30,8 +30,65 @@
     sugSearch: "",
     lockTimer: null,
     sessionTickTimer: null,
-    inactivityExpiresAt: 0
+    inactivityExpiresAt: 0,
+    // JOM backend mode (backend/server.js): auth, suggestions and audit log live on the server
+    remote: false,
+    remoteAuthed: false,
+    remoteLockedUntil: 0,
+    lastRemotePing: 0,
+    items: [],
+    audit: [],
+    visitors: null
   };
+
+  const api = (method, path, body) => window.JomSecurity.api.request(method, path, body);
+
+  function getSuggestions() {
+    return state.remote ? state.items : window.JomSecurity.vault.getAll();
+  }
+
+  function getAuditLog() {
+    return state.remote ? state.audit : readAuditLog();
+  }
+
+  // Pull latest data from the server (remote mode) or the local/cloud vault
+  async function syncData() {
+    if (!state.remote) {
+      if (window.JomSecurity.vault && typeof window.JomSecurity.vault.sync === "function") {
+        await window.JomSecurity.vault.sync();
+      }
+      return true;
+    }
+    try {
+      const [sug, aud, stats] = await Promise.all([
+        api("GET", "/suggestions"),
+        api("GET", "/audit"),
+        api("GET", "/stats")
+      ]);
+      if (sug.status === 401 || aud.status === 401) {
+        destroySession("انتهت الجلسة الأمنية. يُرجى تسجيل الدخول مجدداً.");
+        return false;
+      }
+      if (sug.ok) state.items = Array.isArray(sug.data.items) ? sug.data.items : [];
+      if (aud.ok) state.audit = Array.isArray(aud.data.items) ? aud.data.items : [];
+      if (stats.ok) state.visitors = stats.data.visitors || null;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Run a mutating API call, then refresh data and re-render
+  async function remoteAction(method, path, body) {
+    const res = await api(method, path, body).catch(() => null);
+    if (res && res.status === 401) {
+      destroySession("انتهت الجلسة الأمنية. يُرجى تسجيل الدخول مجدداً.");
+      return;
+    }
+    if (!res || !res.ok) window.alert("تعذّر تنفيذ العملية على الخادم. يُرجى المحاولة مجدداً.");
+    await syncData();
+    if (validateSession()) renderDashboardShell();
+  }
 
   /* --------------------------------------------------------------------------
      SECURITY AUDIT LOG & BRUTE-FORCE LOCKOUT
@@ -47,6 +104,7 @@
   }
 
   function addAuditEvent(level, message) {
+    if (state.remote) return; // the server keeps its own audit log
     try {
       const log = readAuditLog();
       log.unshift({
@@ -100,7 +158,13 @@
   /* --------------------------------------------------------------------------
      EPHEMERAL SESSION MANAGEMENT (sessionStorage ONLY)
      -------------------------------------------------------------------------- */
-  function createSession() {
+  function createSession(remoteExpiresAt) {
+    if (state.remote) {
+      state.remoteAuthed = true;
+      state.inactivityExpiresAt = remoteExpiresAt || Date.now() + AUTH_CONFIG.sessionTimeoutMs;
+      state.lastRemotePing = Date.now();
+      return;
+    }
     const nonce = window.JomSecurity.randomHex(24);
     const expiresAt = Date.now() + AUTH_CONFIG.sessionTimeoutMs;
     const sig = window.JomSecurity.sha256HexSync(`${nonce}|${expiresAt}|${AUTH_CONFIG.hashUser.slice(0, 16)}`);
@@ -110,6 +174,9 @@
   }
 
   function validateSession() {
+    if (state.remote) {
+      return state.remoteAuthed && Date.now() < state.inactivityExpiresAt;
+    }
     try {
       const raw = sessionStorage.getItem(AUTH_CONFIG.sessionKey);
       if (!raw) return false;
@@ -132,10 +199,27 @@
 
   function refreshSessionActivity() {
     if (!validateSession()) return;
+    if (state.remote) {
+      // Inactivity lock is enforced locally (only real user activity extends it);
+      // the server session is checked at most once a minute.
+      state.inactivityExpiresAt = Date.now() + AUTH_CONFIG.sessionTimeoutMs;
+      if (Date.now() - state.lastRemotePing < 60000) return;
+      state.lastRemotePing = Date.now();
+      api("GET", "/auth/me").then(res => {
+        if (res.status === 401) destroySession("انتهت الجلسة الأمنية. يُرجى تسجيل الدخول مجدداً.");
+      }).catch(() => {});
+      return;
+    }
     createSession();
   }
 
   function destroySession(reasonMessage) {
+    if (state.remote && state.remoteAuthed) {
+      state.remoteAuthed = false;
+      api("POST", "/auth/logout", {}).catch(() => {});
+    }
+    state.items = [];
+    state.audit = [];
     sessionStorage.removeItem(AUTH_CONFIG.sessionKey);
     clearInterval(state.sessionTickTimer);
     const root = document.getElementById("dashboard-root");
@@ -168,9 +252,9 @@
   }
 
   function updateLockoutUI() {
-    const lock = readLockState();
+    const lockedUntil = state.remote ? state.remoteLockedUntil : readLockState().lockedUntil;
     const submitBtn = document.getElementById("admin-login-submit");
-    const remainingMs = (lock.lockedUntil || 0) - Date.now();
+    const remainingMs = (lockedUntil || 0) - Date.now();
 
     if (remainingMs > 0) {
       const sec = Math.ceil(remainingMs / 1000);
@@ -223,6 +307,22 @@
       if (btnText) btnText.textContent = "جارٍ التحقق المشفّر...";
 
       try {
+        if (state.remote) {
+          const res = await api("POST", "/auth/login", { username: userVal, password: passVal });
+          if (res.ok && res.data.ok) {
+            createSession(res.data.expiresAt);
+            mountDashboard();
+          } else if (res.status === 429 && res.data.lockedUntil) {
+            state.remoteLockedUntil = res.data.lockedUntil;
+            updateLockoutUI();
+          } else if (res.status === 401) {
+            showAuthError(`اسم المستخدم أو كلمة المرور غير صحيحة. المحاولات المتبقية قبل القفل المؤقت: ${res.data.remaining ?? "-"}`);
+          } else {
+            showAuthError("حدث خطأ أثناء التحقق الأمني. يُرجى المحاولة مجدداً.");
+          }
+          return;
+        }
+
         const [userDigest, passDigest] = await Promise.all([
           window.JomSecurity.pbkdf2Sha256Hex(userVal, AUTH_CONFIG.saltUser, AUTH_CONFIG.iterations),
           window.JomSecurity.pbkdf2Sha256Hex(passVal, AUTH_CONFIG.saltPass, AUTH_CONFIG.iterations)
@@ -292,12 +392,10 @@
     renderDashboardShell();
     startSessionWatcher();
 
-    // Hydrate from IndexedDB + Cloud Database immediately so suggestions never go missing
-    if (window.JomSecurity && window.JomSecurity.vault && typeof window.JomSecurity.vault.sync === "function") {
-      window.JomSecurity.vault.sync().then(() => {
-        if (validateSession()) renderDashboardShell();
-      });
-    }
+    // Hydrate from the server (or IndexedDB + Cloud Database) immediately
+    syncData().then(() => {
+      if (validateSession()) renderDashboardShell();
+    });
   }
 
   function startSessionWatcher() {
@@ -327,11 +425,11 @@
     const root = document.getElementById("dashboard-root");
     if (!root) return;
 
-    const suggestions = window.JomSecurity.vault.getAll();
+    const suggestions = getSuggestions();
     const newCount = suggestions.filter(s => s.status === "new").length;
     const reviewedCount = suggestions.filter(s => s.status === "reviewed").length;
-    const visitors = getVisitorTotal();
-    const auditLog = readAuditLog();
+    const visitors = state.remote && state.visitors ? state.visitors.total : getVisitorTotal();
+    const auditLog = getAuditLog();
 
     root.innerHTML = `
       <header class="dash-topbar">
@@ -402,10 +500,8 @@
     });
 
     document.getElementById("btn-refresh-dash")?.addEventListener("click", async () => {
-      if (window.JomSecurity && window.JomSecurity.vault && typeof window.JomSecurity.vault.sync === "function") {
-        await window.JomSecurity.vault.sync();
-      }
-      renderDashboardShell();
+      await syncData();
+      if (validateSession()) renderDashboardShell();
     });
     document.getElementById("btn-export-csv")?.addEventListener("click", () => exportSuggestionsCsv());
     document.getElementById("btn-export-json")?.addEventListener("click", () => exportSuggestionsJson());
@@ -443,7 +539,14 @@
     const esc = window.JomSecurity.escapeHtml;
     const cloud = window.JomSecurity.vault.getCloudStatus ? window.JomSecurity.vault.getCloudStatus() : { enabled: false, url: "" };
 
-    panel.innerHTML = `
+    const syncBanner = state.remote ? `
+      <div class="cloud-sync-banner">
+        <div>
+          <strong>✓ متصل بخادم جُمْ (قاعدة بيانات SQLite)</strong>
+          <div class="sug-meta-line">تُحفظ جميع الاقتراحات على الخادم وتظهر هنا من جميع الزوار وجميع الأجهزة.</div>
+        </div>
+      </div>
+    ` : `
       <div class="cloud-sync-banner">
         <div>
           <strong>${cloud.enabled ? "✓ المزامنة السحابية الدائمة مفعّلة" : "الحفظ الدائم (IndexedDB + localStorage)"}</strong>
@@ -456,6 +559,10 @@
           <button type="submit" class="btn-dash-gold">حفظ ومزامنة</button>
         </form>
       </div>
+    `;
+
+    panel.innerHTML = `
+      ${syncBanner}
 
       <div class="sug-toolbar">
         <div class="sug-search-box">
@@ -533,27 +640,44 @@
     if (searchInput) {
       searchInput.addEventListener("input", (e) => {
         state.sugSearch = e.target.value;
-        renderSuggestionsTab(window.JomSecurity.vault.getAll());
+        renderSuggestionsTab(getSuggestions());
+        const again = document.getElementById("sug-search-input");
+        if (again) {
+          again.focus();
+          again.setSelectionRange(again.value.length, again.value.length);
+        }
       });
     }
 
     panel.querySelectorAll("[data-sf]").forEach(btn => {
       btn.addEventListener("click", () => {
         state.sugFilter = btn.getAttribute("data-sf") || "all";
-        renderSuggestionsTab(window.JomSecurity.vault.getAll());
+        renderSuggestionsTab(getSuggestions());
       });
     });
 
     panel.querySelectorAll("[data-toggle-status]").forEach(btn => {
       btn.addEventListener("click", () => {
-        window.JomSecurity.vault.updateStatus(btn.getAttribute("data-toggle-status"), btn.getAttribute("data-next-status"));
+        const id = btn.getAttribute("data-toggle-status");
+        const next = btn.getAttribute("data-next-status");
+        if (state.remote) {
+          remoteAction("PATCH", `/suggestions/${encodeURIComponent(id)}`, { status: next });
+          return;
+        }
+        window.JomSecurity.vault.updateStatus(id, next);
         renderDashboardShell();
       });
     });
 
     panel.querySelectorAll("[data-toggle-star]").forEach(btn => {
       btn.addEventListener("click", () => {
-        window.JomSecurity.vault.toggleStar(btn.getAttribute("data-toggle-star"));
+        const id = btn.getAttribute("data-toggle-star");
+        if (state.remote) {
+          const item = state.items.find(x => x.id === id);
+          remoteAction("PATCH", `/suggestions/${encodeURIComponent(id)}`, { starred: !(item && item.starred) });
+          return;
+        }
+        window.JomSecurity.vault.toggleStar(id);
         renderDashboardShell();
       });
     });
@@ -562,6 +686,10 @@
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-delete-sug");
         if (window.confirm("هل أنت متأكد من حذف هذا الاقتراح نهائياً؟")) {
+          if (state.remote) {
+            remoteAction("DELETE", `/suggestions/${encodeURIComponent(id)}`);
+            return;
+          }
           window.JomSecurity.vault.deleteById(id);
           addAuditEvent("warn", `تم حذف الاقتراح رقم ${id}`);
           renderDashboardShell();
@@ -596,6 +724,10 @@
     `;
 
     document.getElementById("btn-clear-audit")?.addEventListener("click", () => {
+      if (state.remote) {
+        remoteAction("DELETE", "/audit");
+        return;
+      }
       localStorage.removeItem(AUTH_CONFIG.auditKey);
       addAuditEvent("ok", "تمت إعادة تصفير سجل الأمان بواسطة المسؤول");
       renderDashboardShell();
@@ -617,7 +749,7 @@
   }
 
   function exportSuggestionsCsv() {
-    const items = window.JomSecurity.vault.getAll();
+    const items = getSuggestions();
     const csvEscape = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
     const header = ["ID", "الاسم", "الاقتراح", "الحالة", "مميز", "اللغة", "التاريخ", "موثّق"];
     const rows = items.map(it => [
@@ -635,7 +767,7 @@
   }
 
   function exportSuggestionsJson() {
-    const items = window.JomSecurity.vault.getAll();
+    const items = getSuggestions();
     const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json;charset=utf-8;" });
     triggerDownload(blob, `jom-suggestions-${new Date().toISOString().slice(0, 10)}.json`);
   }
@@ -643,8 +775,36 @@
   /* --------------------------------------------------------------------------
      BOOTSTRAP & LIVE CROSS-TAB SYNC
      -------------------------------------------------------------------------- */
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    // Use the JOM backend when the site is served by backend/server.js
+    state.remote = Boolean(window.JomSecurity.api && await window.JomSecurity.api.available());
+
+    if (state.remote) {
+      try {
+        const lock = await api("GET", "/auth/lock-status");
+        if (lock.ok) state.remoteLockedUntil = lock.data.lockedUntil || 0;
+      } catch (e) {}
+    }
+
     bindAuthGate();
+
+    if (state.remote) {
+      try {
+        const me = await api("GET", "/auth/me");
+        if (me.ok && me.data.ok) {
+          createSession(me.data.expiresAt);
+          mountDashboard();
+        }
+      } catch (e) {}
+
+      // Live auto-refresh of new suggestions from all visitors
+      setInterval(async () => {
+        if (!validateSession()) return;
+        const typing = document.activeElement && document.activeElement.id === "sug-search-input";
+        if (await syncData() && validateSession() && !typing) renderDashboardShell();
+      }, 20000);
+      return;
+    }
 
     if (validateSession()) {
       mountDashboard();
