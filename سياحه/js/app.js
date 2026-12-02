@@ -1805,6 +1805,44 @@ class OmanCycleApp {
     this.activeTileLayer = "street";
     this.tileLayers.street.addTo(this.map);
 
+    // Group nearby pins into numbered clusters so they don't pile on top of each other
+    this.markerCluster = null;
+    if (typeof L.markerClusterGroup === "function") {
+      // Own pane above other markers so trail start/end dots never cover the cluster counts
+      this.map.createPane("jomClusters").style.zIndex = 640;
+      this.markerCluster = L.markerClusterGroup({
+        clusterPane: "jomClusters",
+        maxClusterRadius: 48,
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        disableClusteringAtZoom: 11,
+        iconCreateFunction: (cluster) => {
+          const n = cluster.getChildCount();
+          const size = n < 10 ? "sm" : n < 25 ? "md" : "lg";
+          const px = size === "sm" ? 38 : size === "md" ? 46 : 54;
+          return L.divIcon({
+            className: "jom-cluster-icon",
+            html: `<div class="jom-cluster jom-cluster-${size}"><span>${n}</span></div>`,
+            iconSize: [px, px]
+          });
+        }
+      });
+      this.map.addLayer(this.markerCluster);
+    }
+
+    // "Places near me" (geolocation stays in the browser)
+    this.nearMe = null;
+    this.nearMeLimit = 12;
+    this.nearDistances = {};
+    this.userLocationLayer = null;
+    const nearBtn = document.getElementById("map-near-btn");
+    if (nearBtn) {
+      nearBtn.addEventListener("click", () => {
+        if (this.nearMe) this.exitNearMe(true);
+        else this.locateNearMe();
+      });
+    }
+
     // Style switchers
     document.querySelectorAll(".map-layer-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1841,6 +1879,7 @@ class OmanCycleApp {
     const resetBtn = document.getElementById("map-reset-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
+        this.exitNearMe(false);
         this.activeMapRegion = "all";
         this.activeMapCategory = "all";
         this.activeHikingTrailId = null;
@@ -1871,6 +1910,7 @@ class OmanCycleApp {
     document.querySelectorAll(".map-region-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         const region = chip.getAttribute("data-region");
+        this.exitNearMe(false);
         this.activeMapRegion = region;
         document.querySelectorAll(".map-region-chip").forEach(c => c.classList.toggle("active", c === chip));
 
@@ -1974,6 +2014,7 @@ class OmanCycleApp {
     container.querySelectorAll(".map-cat-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         const cat = btn.getAttribute("data-cat");
+        if (cat === "hiking") this.exitNearMe(false);
         this.activeMapCategory = cat;
         container.querySelectorAll(".map-cat-pill").forEach(b => b.classList.toggle("active", b === btn));
         if (cat === "hiking") {
@@ -1994,8 +2035,165 @@ class OmanCycleApp {
     });
   }
 
+  /* --------------------------------------------------------------------------
+     PLACES NEAR ME
+     -------------------------------------------------------------------------- */
+  nearText(key, vars = {}) {
+    const dict = {
+      btn: { ar: "أقرب الأماكن لي", en: "Places near me" },
+      btnActive: { ar: "عرض كل الأماكن", en: "Show all places" },
+      locating: { ar: "جارٍ تحديد موقعك...", en: "Finding your location..." },
+      caption: { ar: "أقرب المعالم إليك", en: "closest landmarks to you" },
+      found: { ar: "تم تحديد موقعك • أقرب {n} معلماً مرتبة حسب المسافة. موقعك يبقى على جهازك ولا يُرسل لأي خادم.", en: "Location found • the {n} closest landmarks, sorted by distance. Your location stays on your device." },
+      far: { ar: "يبدو أنك خارج سلطنة عُمان — أقرب معلم على بعد {d}. نعرض لك الأقرب إلى موقعك.", en: "You seem to be outside Oman — the closest landmark is {d} away. Showing the nearest ones." },
+      denied: { ar: "لم نتمكن من الوصول لموقعك. فعّل إذن الموقع لهذا الموقع من إعدادات المتصفح ثم حاول مجدداً.", en: "We couldn't access your location. Allow location for this site in your browser settings and try again." },
+      failed: { ar: "تعذّر تحديد موقعك حالياً. تأكد من تشغيل خدمة الموقع وحاول مجدداً.", en: "Couldn't determine your location. Make sure location services are on and try again." },
+      unsupported: { ar: "متصفحك لا يدعم تحديد الموقع.", en: "Your browser doesn't support location." },
+      you: { ar: "موقعك الحالي", en: "You are here" },
+      away: { ar: "على بعد {d} منك", en: "{d} from you" },
+      km: { ar: "كم", en: "km" },
+      m: { ar: "م", en: "m" }
+    };
+    const entry = dict[key] || {};
+    let text = entry[this.currentLanguage] || entry.en || "";
+    Object.entries(vars).forEach(([k, v]) => { text = text.replace(`{${k}}`, v); });
+    return text;
+  }
+
+  formatDistance(km) {
+    if (km < 1) return `${Math.max(50, Math.round(km * 1000 / 50) * 50).toLocaleString("en-US")} ${this.nearText("m")}`;
+    const val = km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString("en-US");
+    return `${val} ${this.nearText("km")}`;
+  }
+
+  distanceKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = (d) => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  setNearStatus(text, kind = "info") {
+    const el = document.getElementById("map-near-status");
+    if (!el) return;
+    el.textContent = text || "";
+    el.hidden = !text;
+    el.classList.toggle("is-error", kind === "error");
+  }
+
+  updateNearButton(state) {
+    const btn = document.getElementById("map-near-btn");
+    const label = document.getElementById("map-near-btn-label");
+    if (!btn || !label) return;
+    btn.classList.toggle("active", state === "active");
+    btn.classList.toggle("is-loading", state === "loading");
+    btn.disabled = state === "loading";
+    btn.setAttribute("aria-pressed", state === "active" ? "true" : "false");
+    label.textContent = state === "active" ? this.nearText("btnActive")
+      : state === "loading" ? this.nearText("locating")
+      : this.nearText("btn");
+  }
+
+  locateNearMe() {
+    if (!this.map) return;
+    if (!navigator.geolocation) {
+      this.setNearStatus(this.nearText("unsupported"), "error");
+      return;
+    }
+    this.updateNearButton("loading");
+    this.setNearStatus("");
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        this.nearMe = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy || 0
+        };
+        // Near-me shows all categories except hiking trails, across every governorate
+        if (this.activeMapCategory === "hiking") this.activeMapCategory = "all";
+        this.activeMapRegion = "all";
+        document.querySelectorAll(".map-region-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-region") === "all"));
+        document.querySelectorAll(".map-cat-pill").forEach(p => p.classList.toggle("active", p.getAttribute("data-cat") === this.activeMapCategory));
+
+        this.updateNearButton("active");
+        this.drawUserLocation();
+        this.renderMapMarkers();
+        this.renderMapTouristStrip();
+
+        const nearest = this.getFilteredMapPoints();
+        const closestKm = nearest.length ? this.nearDistances[nearest[0].id] : 0;
+        this.setNearStatus(closestKm > 300
+          ? this.nearText("far", { d: this.formatDistance(closestKm) })
+          : this.nearText("found", { n: nearest.length }));
+
+        // Frame the visitor together with the closest few places
+        const pts = [[this.nearMe.lat, this.nearMe.lng], ...nearest.slice(0, 5).map(p => [p.lat, p.lng])];
+        this.map.flyToBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 12, duration: 1.3 });
+
+        const strip = document.getElementById("map-tourist-strip");
+        if (strip) strip.scrollTo({ left: 0, behavior: "smooth" });
+      },
+      (err) => {
+        this.updateNearButton("idle");
+        this.setNearStatus(this.nearText(err && err.code === 1 ? "denied" : "failed"), "error");
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 5 * 60 * 1000 }
+    );
+  }
+
+  drawUserLocation() {
+    if (this.userLocationLayer) this.map.removeLayer(this.userLocationLayer);
+    const { lat, lng, accuracy } = this.nearMe;
+    const layers = [];
+    if (accuracy > 30 && accuracy < 5000) {
+      layers.push(L.circle([lat, lng], { radius: accuracy, className: "user-accuracy-circle", interactive: false }));
+    }
+    const dot = L.marker([lat, lng], {
+      icon: L.divIcon({ className: "user-location-icon", html: `<div class="user-location-dot"><span></span></div>`, iconSize: [22, 22] }),
+      zIndexOffset: 1000,
+      keyboard: false
+    });
+    dot.bindTooltip(this.nearText("you"), { direction: "top", offset: [0, -10] });
+    layers.push(dot);
+    this.userLocationLayer = L.layerGroup(layers).addTo(this.map);
+  }
+
+  exitNearMe(rerender) {
+    if (!this.nearMe) return;
+    this.nearMe = null;
+    this.nearDistances = {};
+    if (this.userLocationLayer && this.map) {
+      this.map.removeLayer(this.userLocationLayer);
+      this.userLocationLayer = null;
+    }
+    this.updateNearButton("idle");
+    this.setNearStatus("");
+    if (rerender) {
+      this.map.flyTo([21.5, 57.0], window.innerWidth < 768 ? 5.8 : 6.4, { duration: 1.2 });
+      this.renderMapMarkers();
+      this.renderMapTouristStrip();
+    }
+  }
+
   getFilteredMapPoints() {
     if (!omanCycleData.mapPoints) return [];
+    if (this.nearMe) {
+      const { lat, lng } = this.nearMe;
+      this.nearDistances = {};
+      return omanCycleData.mapPoints
+        .filter(p => this.activeMapCategory === "all" || this.activeMapCategory === "hiking" || p.category === this.activeMapCategory)
+        .map(p => {
+          const d = this.distanceKm(lat, lng, p.lat, p.lng);
+          this.nearDistances[p.id] = d;
+          return { p, d };
+        })
+        .sort((a, b) => a.d - b.d)
+        .slice(0, this.nearMeLimit)
+        .map(x => x.p);
+    }
     return omanCycleData.mapPoints.filter(p => {
       const matchCat = this.activeMapCategory === "all" || p.category === this.activeMapCategory;
       const matchRegion = this.activeMapRegion === "all" || p.governorate.key === this.activeMapRegion;
@@ -2007,7 +2205,8 @@ class OmanCycleApp {
     if (!this.map || !omanCycleData.mapPoints) return;
 
     // Clear existing markers
-    this.mapMarkers.forEach(m => this.map.removeLayer(m));
+    if (this.markerCluster) this.markerCluster.clearLayers();
+    else this.mapMarkers.forEach(m => this.map.removeLayer(m));
     this.mapMarkers = [];
     this.mapMarkerById = {};
 
@@ -2016,9 +2215,15 @@ class OmanCycleApp {
     // Update count indicator
     const countEl = document.getElementById("map-points-count");
     if (countEl) {
-      countEl.textContent = this.activeMapCategory === "hiking"
+      countEl.textContent = this.activeMapCategory === "hiking" && !this.nearMe
         ? this.getFilteredHikingTrails().length
         : filtered.length;
+    }
+    const captionEl = document.getElementById("map-stat-caption");
+    if (captionEl) {
+      captionEl.textContent = this.nearMe
+        ? this.nearText("caption")
+        : (window.jomI18n ? window.jomI18n.t(this.currentLanguage, "mapVisiblePoints", "tourist landmarks available") : captionEl.textContent);
     }
 
     const lang = this.currentLanguage;
@@ -2068,6 +2273,7 @@ class OmanCycleApp {
           </div>
           <div class="map-popup-body">
             <div class="map-popup-region">${reg}</div>
+            ${this.nearMe && this.nearDistances[p.id] !== undefined ? `<div class="map-popup-distance">${this.nearText("away", { d: this.formatDistance(this.nearDistances[p.id]) })}</div>` : ""}
             <h3 class="map-popup-title">${name}</h3>
             <p class="map-popup-desc">${desc}</p>
             <div class="map-popup-highlights">${highlightsHtml}</div>
@@ -2093,7 +2299,8 @@ class OmanCycleApp {
         this.highlightActiveCardInStrip(p.id);
       });
 
-      marker.addTo(this.map);
+      if (this.markerCluster) this.markerCluster.addLayer(marker);
+      else marker.addTo(this.map);
       this.mapMarkers.push(marker);
       this.mapMarkerById[p.id] = { marker, data: p };
     });
@@ -2107,7 +2314,7 @@ class OmanCycleApp {
     const lang = this.currentLanguage;
     const isAr = lang === "ar";
 
-    if (this.activeMapCategory === "hiking") {
+    if (this.activeMapCategory === "hiking" && !this.nearMe) {
       const trails = this.getFilteredHikingTrails();
       if (trails.length === 0) {
         strip.innerHTML = `<div style="padding: 20px; color: var(--color-creme-300); font-size: 13px;">${isAr ? "لا توجد مسارات هايكنج في هذه المحافظة" : "No hiking trails in this governorate"}</div>`;
@@ -2153,6 +2360,7 @@ class OmanCycleApp {
           <div class="card-strip-thumb">
             <img src="${p.image}" alt="${name}" class="card-strip-img" loading="lazy" decoding="async">
             <div class="card-strip-temp">${p.temp}</div>
+            ${this.nearMe && this.nearDistances[p.id] !== undefined ? `<div class="card-strip-distance">${this.formatDistance(this.nearDistances[p.id])}</div>` : ""}
             <button type="button" class="card-strip-add-btn ${inTrip ? "in-trip" : ""}" data-action="toggle-trip-place" data-map-id="${p.id}" title="${inTrip ? (isAr ? "إزالة من رحلتي" : "Remove from Trip") : (isAr ? "أضف لرحلتي الخاصة" : "Add to My Trip")}">
               ${inTrip ? "✓" : "+"}
             </button>
@@ -2181,6 +2389,7 @@ class OmanCycleApp {
   flyToMapPlace(placeId) {
     if (!this.map) return;
     if (!this.mapMarkerById || !this.mapMarkerById[placeId]) {
+      this.exitNearMe(false);
       this.activeMapCategory = "all";
       this.activeMapRegion = "all";
       document.querySelectorAll(".map-region-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-region") === "all"));
@@ -2197,15 +2406,19 @@ class OmanCycleApp {
 
     this.highlightActiveCardInStrip(placeId);
 
-    // Smooth fly animation to the pin
+    // Smooth fly animation to the pin, then open it (unclustering it first if needed)
     this.map.flyTo([p.lat, p.lng], 13.5, {
       duration: 1.4,
       easeLinearity: 0.25
     });
 
-    setTimeout(() => {
-      marker.openPopup();
-    }, 1200);
+    this.map.once("moveend", () => {
+      if (this.markerCluster && this.markerCluster.hasLayer(marker)) {
+        this.markerCluster.zoomToShowLayer(marker, () => marker.openPopup());
+      } else {
+        marker.openPopup();
+      }
+    });
   }
 
   highlightActiveCardInStrip(placeId) {
@@ -2225,6 +2438,7 @@ class OmanCycleApp {
     if (!this.map || !Array.isArray(places) || places.length === 0) return;
 
     this.clearCustomTripRoute();
+    this.exitNearMe(false);
 
     // Ensure all markers are visible on map when showing custom route
     if (this.activeMapRegion !== "all" || this.activeMapCategory !== "all") {
@@ -2368,6 +2582,8 @@ class OmanCycleApp {
   }
 
   updateOmanMapLanguage() {
+    this.updateNearButton(this.nearMe ? "active" : "idle");
+    if (this.nearMe) this.setNearStatus(this.nearText("found", { n: this.getFilteredMapPoints().length }));
     this.renderMapCategoryPills();
     this.renderMapMarkers();
     this.renderMapTouristStrip();
@@ -2698,6 +2914,7 @@ class OmanCycleApp {
       todayCount: 147,
       personalVisits: 0
     };
+    let isNewSession = false;
 
     try {
       const saved = localStorage.getItem(storageKey);
@@ -2718,7 +2935,8 @@ class OmanCycleApp {
       }
 
       // Increment once per browser session
-      if (!sessionStorage.getItem(sessionKey)) {
+      isNewSession = !sessionStorage.getItem(sessionKey);
+      if (isNewSession) {
         stats.total += 1;
         stats.todayCount += 1;
         stats.personalVisits += 1;
@@ -2741,8 +2959,24 @@ class OmanCycleApp {
     if (todayEl) todayEl.textContent = formatNum(stats.todayCount);
     if (personalEl) personalEl.textContent = formatNum(stats.personalVisits);
 
+    // When the JOM backend is running, show the real shared visitor counts
+    let animated = false;
+    const sec = window.JomSecurity;
+    if (sec && sec.api) {
+      sec.api.available().then(async (up) => {
+        if (!up) return;
+        const res = await sec.api.request("POST", "/visits", { newSession: isNewSession });
+        if (!res.ok || typeof res.data.total !== "number") return;
+        stats.total = res.data.total;
+        stats.todayCount = res.data.today;
+        if (todayEl) todayEl.textContent = formatNum(stats.todayCount);
+        if (animated || !box || !("IntersectionObserver" in window)) countEl.textContent = formatNum(stats.total);
+      }).catch(() => {});
+    }
+
     // Smooth count-up animation when footer scrolls into view
     const animateTotal = () => {
+      animated = true;
       const target = stats.total;
       const start = Math.max(0, target - 65);
       const duration = 900;
@@ -2818,8 +3052,10 @@ class OmanCycleApp {
       feedbackEl.hidden = false;
     };
 
-    form.addEventListener("submit", (e) => {
+    let submitting = false;
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (submitting) return;
       const isAr = this.currentLanguage === "ar";
 
       // Anti-bot honeypot & speed guard
@@ -2831,11 +3067,17 @@ class OmanCycleApp {
 
       if (!window.JomSecurity || !window.JomSecurity.vault) return;
 
-      const res = window.JomSecurity.vault.addSuggestion({
-        name: nameInput.value,
-        message: msgInput.value,
-        lang: this.currentLanguage
-      });
+      submitting = true;
+      let res;
+      try {
+        res = await window.JomSecurity.vault.submitSuggestion({
+          name: nameInput.value,
+          message: msgInput.value,
+          lang: this.currentLanguage
+        });
+      } finally {
+        submitting = false;
+      }
 
       if (!res.ok) {
         if (res.error === "name_short") {
@@ -2894,6 +3136,10 @@ class OmanCycleApp {
 
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Wait (briefly) for admin-added places from the backend so they render with everything else
+  if (window.jomPlacesReady) {
+    await Promise.race([window.jomPlacesReady, new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+  }
   window.omanApp = new OmanCycleApp();
 });
