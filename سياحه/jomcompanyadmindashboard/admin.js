@@ -38,7 +38,41 @@
     lastRemotePing: 0,
     items: [],
     audit: [],
-    visitors: null
+    visitors: null,
+    places: [],
+    placeForm: null,   // null = closed, {} = new place, {id,...} = editing
+    placeFormError: ""
+  };
+
+  const PLACE_CATEGORIES = {
+    wadis: "أودية وشلالات",
+    mountains: "قمم وجبال",
+    caves: "كهوف ومغامرات",
+    heritage: "قلاع وتراث",
+    souqs: "أسواق شعبية",
+    agriculture: "واحات ومزارع",
+    desert: "صحراء ورمال",
+    coast: "شواطئ ومضايق"
+  };
+  const LANDMARK_CATEGORIES = ["wadis", "caves", "souqs", "agriculture"];
+  const GOVERNORATES = {
+    muscat: "محافظة مسقط",
+    dhofar: "محافظة ظفار",
+    wusta: "محافظة الوسطى",
+    dakhiliyah: "محافظة الداخلية",
+    sharqiyah: "محافظة الشرقية",
+    batinah: "محافظة الباطنة",
+    dhahirah: "محافظة الظاهرة",
+    buraimi: "محافظة البريمي",
+    musandam: "محافظة مسندم"
+  };
+  const PLACE_ERRORS = {
+    name_required: "يُرجى كتابة اسم الموقع (بالعربية أو الإنجليزية).",
+    invalid_category: "يُرجى اختيار تصنيف الموقع.",
+    invalid_governorate: "يُرجى اختيار المحافظة.",
+    invalid_coordinates: "الإحداثيات غير صحيحة أو خارج سلطنة عُمان. اضغط على الخريطة لتحديد الموقع.",
+    invalid_image_url: "رابط الصورة يجب أن يبدأ بـ https://",
+    too_many_places: "تم الوصول للحد الأقصى من المواقع (500)."
   };
 
   const api = (method, path, body) => window.JomSecurity.api.request(method, path, body);
@@ -60,11 +94,13 @@
       return true;
     }
     try {
-      const [sug, aud, stats] = await Promise.all([
+      const [sug, aud, stats, places] = await Promise.all([
         api("GET", "/suggestions"),
         api("GET", "/audit"),
-        api("GET", "/stats")
+        api("GET", "/stats"),
+        api("GET", "/places?all=1")
       ]);
+      if (places.ok) state.places = Array.isArray(places.data.items) ? places.data.items : [];
       if (sug.status === 401 || aud.status === 401) {
         destroySession("انتهت الجلسة الأمنية. يُرجى تسجيل الدخول مجدداً.");
         return false;
@@ -479,6 +515,10 @@
           <button type="button" class="dash-tab-btn ${state.activeTab === "suggestions" ? "active" : ""}" data-dash-tab="suggestions">
             صندوق الاقتراحات (${suggestions.length})
           </button>
+          ${state.remote ? `
+          <button type="button" class="dash-tab-btn ${state.activeTab === "places" ? "active" : ""}" data-dash-tab="places">
+            إدارة المواقع (${state.places.length})
+          </button>` : ""}
           <button type="button" class="dash-tab-btn ${state.activeTab === "security" ? "active" : ""}" data-dash-tab="security">
             مركز الحماية وسجل الأمان (${auditLog.length})
           </button>
@@ -515,6 +555,8 @@
 
     if (state.activeTab === "suggestions") {
       renderSuggestionsTab(suggestions);
+    } else if (state.activeTab === "places" && state.remote) {
+      renderPlacesTab();
     } else {
       renderSecurityTab(auditLog);
     }
@@ -698,6 +740,310 @@
     });
   }
 
+  /* --------------------------------------------------------------------------
+     PLACES MANAGEMENT (add / edit / hide / delete map locations)
+     -------------------------------------------------------------------------- */
+  function placeToForm(p) {
+    const hl = (p && p.highlights) || [];
+    return {
+      id: p ? p.id : "",
+      name_ar: p ? p.name.ar : "",
+      name_en: p ? p.name.en : "",
+      category: p ? p.category : "",
+      governorate: p ? p.governorate : "",
+      lat: p ? String(p.lat) : "",
+      lng: p ? String(p.lng) : "",
+      image: p ? p.image : "",
+      description_ar: p ? p.description.ar : "",
+      description_en: p ? p.description.en : "",
+      badge_ar: p ? p.badge.ar : "",
+      badge_en: p ? p.badge.en : "",
+      highlights_ar: hl.map(h => h.ar).filter(Boolean).join("، "),
+      highlights_en: hl.map(h => h.en).filter(Boolean).join(", "),
+      temp: p ? p.temp : "",
+      elevation_ar: p ? p.elevation.ar : "",
+      elevation_en: p ? p.elevation.en : "",
+      bestTime_ar: p ? p.bestTime.ar : "",
+      bestTime_en: p ? p.bestTime.en : "",
+      showInLandmarks: p ? Boolean(p.showInLandmarks) : true,
+      published: p ? Boolean(p.published) : true
+    };
+  }
+
+  function formToPayload(f) {
+    const split = (s) => String(s || "").split(/[,،]/).map(x => x.trim()).filter(Boolean);
+    const ar = split(f.highlights_ar);
+    const en = split(f.highlights_en);
+    const highlights = [];
+    for (let i = 0; i < Math.max(ar.length, en.length); i++) {
+      highlights.push({ ar: ar[i] || "", en: en[i] || "" });
+    }
+    return {
+      name: { ar: f.name_ar, en: f.name_en },
+      category: f.category,
+      governorate: f.governorate,
+      lat: Number(f.lat),
+      lng: Number(f.lng),
+      image: f.image,
+      description: { ar: f.description_ar, en: f.description_en },
+      badge: { ar: f.badge_ar, en: f.badge_en },
+      highlights,
+      temp: f.temp,
+      elevation: { ar: f.elevation_ar, en: f.elevation_en },
+      bestTime: { ar: f.bestTime_ar, en: f.bestTime_en },
+      showInLandmarks: f.showInLandmarks,
+      published: f.published
+    };
+  }
+
+  // Read current form inputs into state.placeForm (so re-renders keep what was typed)
+  function capturePlaceForm() {
+    const form = document.getElementById("place-form");
+    if (!form || !state.placeForm) return;
+    form.querySelectorAll("[data-f]").forEach(el => {
+      const key = el.getAttribute("data-f");
+      state.placeForm[key] = el.type === "checkbox" ? el.checked : el.value;
+    });
+  }
+
+  function renderPlacesTab() {
+    const panel = document.getElementById("dash-panel-body");
+    if (!panel) return;
+    const esc = window.JomSecurity.escapeHtml;
+    const f = state.placeForm;
+
+    const options = (map, selected, placeholder) =>
+      `<option value="">${placeholder}</option>` +
+      Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === selected ? "selected" : ""}>${esc(v)}</option>`).join("");
+
+    const field = (key, label, opts = {}) => {
+      const val = esc(f[key] || "");
+      const dir = opts.ltr ? ' dir="ltr"' : "";
+      const input = opts.textarea
+        ? `<textarea data-f="${key}" rows="3" maxlength="${opts.max || 600}"${dir} placeholder="${esc(opts.ph || "")}">${val}</textarea>`
+        : `<input type="${opts.type || "text"}" data-f="${key}" value="${val}" maxlength="${opts.max || 200}"${dir} placeholder="${esc(opts.ph || "")}"${opts.step ? ` step="${opts.step}"` : ""}>`;
+      return `<label class="pf-field ${opts.wide ? "wide" : ""}"><span>${label}</span>${input}</label>`;
+    };
+
+    const formHtml = !f ? "" : `
+      <form id="place-form" class="place-form" novalidate>
+        <div class="pf-head">
+          <h3>${f.id ? "تعديل الموقع" : "إضافة موقع جديد"}</h3>
+          <span class="sug-meta-line">الحقول المعلّمة بـ * مطلوبة. اكتب بالعربية والإنجليزية ليظهر الموقع بكلتا اللغتين.</span>
+        </div>
+        ${state.placeFormError ? `<div class="pf-error">${esc(state.placeFormError)}</div>` : ""}
+
+        <div class="pf-grid">
+          ${field("name_ar", "اسم الموقع (عربي) *", { max: 80, ph: "مثال: وادي بني عوف" })}
+          ${field("name_en", "اسم الموقع (English)", { max: 80, ltr: true, ph: "e.g. Wadi Bani Awf" })}
+          <label class="pf-field"><span>التصنيف *</span><select data-f="category">${options(PLACE_CATEGORIES, f.category, "اختر التصنيف...")}</select></label>
+          <label class="pf-field"><span>المحافظة *</span><select data-f="governorate">${options(GOVERNORATES, f.governorate, "اختر المحافظة...")}</select></label>
+        </div>
+
+        <div class="pf-map-wrap">
+          <div class="pf-map-label"><strong>موقع المكان على الخريطة *</strong> <span class="sug-meta-line">اضغط على الخريطة لتحديد الموقع، أو اكتب الإحداثيات.</span></div>
+          <div id="place-picker-map" class="pf-map"></div>
+          <div class="pf-grid">
+            ${field("lat", "خط العرض (Latitude)", { type: "number", step: "any", ltr: true, ph: "23.5880" })}
+            ${field("lng", "خط الطول (Longitude)", { type: "number", step: "any", ltr: true, ph: "58.3829" })}
+          </div>
+        </div>
+
+        <div class="pf-grid">
+          ${field("image", "رابط الصورة (https)", { wide: true, ltr: true, max: 600, ph: "https://..." })}
+          ${f.image && /^https:\/\//.test(f.image) ? `<img class="pf-img-preview wide" src="${esc(f.image)}" alt="معاينة الصورة">` : ""}
+          ${field("description_ar", "الوصف (عربي)", { textarea: true, wide: false })}
+          ${field("description_en", "الوصف (English)", { textarea: true, ltr: true })}
+          ${field("badge_ar", "شارة مختصرة (عربي)", { max: 60, ph: "مثال: شلالات وبرك طبيعية" })}
+          ${field("badge_en", "شارة مختصرة (English)", { max: 60, ltr: true, ph: "e.g. Natural Pools" })}
+          ${field("highlights_ar", "أبرز المميزات (عربي، افصل بفاصلة)", { max: 300, ph: "سباحة، تخييم، تصوير" })}
+          ${field("highlights_en", "Highlights (English, comma-separated)", { max: 300, ltr: true, ph: "Swimming, Camping, Photography" })}
+          ${field("temp", "درجة الحرارة", { max: 12, ltr: true, ph: "28°C" })}
+          ${field("elevation_ar", "الارتفاع (عربي)", { max: 40, ph: "٣٠٠ م عن سطح البحر" })}
+          ${field("bestTime_ar", "أفضل وقت للزيارة (عربي)", { max: 80, ph: "أكتوبر إلى أبريل" })}
+          ${field("bestTime_en", "Best time (English)", { max: 80, ltr: true, ph: "October to April" })}
+        </div>
+
+        <div class="pf-checks">
+          <label><input type="checkbox" data-f="published" ${f.published ? "checked" : ""}> منشور (يظهر للزوار)</label>
+          <label><input type="checkbox" data-f="showInLandmarks" ${f.showInLandmarks ? "checked" : ""}> يظهر أيضاً في قسم "أشهر المعالم"
+            <span class="sug-meta-line">(فقط لتصنيفات: الوديان، الكهوف، الأسواق، الواحات)</span></label>
+        </div>
+
+        <div class="pf-actions">
+          <button type="submit" class="btn-dash-gold" id="place-save-btn">${f.id ? "حفظ التعديلات" : "إضافة الموقع"}</button>
+          <button type="button" class="btn-dash-ghost" id="place-cancel-btn">إلغاء</button>
+        </div>
+      </form>
+    `;
+
+    const list = state.places.slice().reverse();
+    panel.innerHTML = `
+      <div class="sug-toolbar">
+        <div>
+          <h3>إدارة المواقع على الخريطة</h3>
+          <p class="sug-meta-line">المواقع المضافة هنا تظهر لجميع الزوار على خريطة عُمان وفي مخطط الرحلات (تحديث خلال دقيقة تقريباً).</p>
+        </div>
+        ${f ? "" : `<button type="button" id="place-add-btn" class="btn-dash-gold">+ إضافة موقع جديد</button>`}
+      </div>
+
+      ${formHtml}
+
+      <div class="sug-list">
+        ${list.length === 0 ? `
+          <div class="dash-empty">
+            <h4>لا توجد مواقع مضافة بعد</h4>
+            <p>اضغط "إضافة موقع جديد" لإضافة أول موقع. المواقع الأصلية للموقع تبقى كما هي.</p>
+          </div>
+        ` : list.map(p => `
+          <article class="sug-card place-row">
+            <div class="sug-card-top">
+              <div class="sug-sender-wrap">
+                ${p.image ? `<img class="place-thumb" src="${esc(p.image)}" alt="" loading="lazy">` : `<div class="sug-avatar">📍</div>`}
+                <div>
+                  <div class="sug-sender-name">${esc(p.name.ar || p.name.en)}${p.name.ar && p.name.en ? ` <span class="sug-meta-line">— ${esc(p.name.en)}</span>` : ""}</div>
+                  <div class="sug-meta-line">${esc(PLACE_CATEGORIES[p.category] || p.category)} • ${esc(GOVERNORATES[p.governorate] || p.governorate)} • <span dir="ltr">${esc(String(p.lat))}, ${esc(String(p.lng))}</span></div>
+                </div>
+              </div>
+              <div class="sug-badges">
+                <span class="sug-badge ${p.published ? "verified" : "tampered"}">${p.published ? "✓ منشور" : "مخفي"}</span>
+                ${p.showInLandmarks && LANDMARK_CATEGORIES.includes(p.category) ? `<span class="sug-badge reviewed">في أشهر المعالم</span>` : ""}
+              </div>
+            </div>
+            ${p.description.ar || p.description.en ? `<div class="sug-message">${esc(p.description.ar || p.description.en)}</div>` : ""}
+            <div class="sug-card-actions">
+              <button type="button" class="sug-act-btn" data-place-edit="${esc(p.id)}">✎ تعديل</button>
+              <button type="button" class="sug-act-btn" data-place-toggle="${esc(p.id)}">${p.published ? "إخفاء عن الزوار" : "نشر للزوار"}</button>
+              <button type="button" class="sug-act-btn del" data-place-delete="${esc(p.id)}">حذف الموقع</button>
+            </div>
+          </article>
+        `).join("")}
+      </div>
+    `;
+
+    document.getElementById("place-add-btn")?.addEventListener("click", () => {
+      state.placeForm = placeToForm(null);
+      state.placeFormError = "";
+      renderPlacesTab();
+      document.getElementById("place-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    panel.querySelectorAll("[data-place-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = state.places.find(x => x.id === btn.getAttribute("data-place-edit"));
+        if (!p) return;
+        state.placeForm = placeToForm(p);
+        state.placeFormError = "";
+        renderPlacesTab();
+        document.getElementById("place-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    panel.querySelectorAll("[data-place-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = state.places.find(x => x.id === btn.getAttribute("data-place-toggle"));
+        if (!p) return;
+        remoteAction("PUT", `/places/${encodeURIComponent(p.id)}`, { ...p, published: !p.published });
+      });
+    });
+
+    panel.querySelectorAll("[data-place-delete]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = state.places.find(x => x.id === btn.getAttribute("data-place-delete"));
+        if (!p) return;
+        if (window.confirm(`هل أنت متأكد من حذف "${p.name.ar || p.name.en}" نهائياً؟`)) {
+          remoteAction("DELETE", `/places/${encodeURIComponent(p.id)}`);
+        }
+      });
+    });
+
+    if (!f) return;
+
+    const form = document.getElementById("place-form");
+    document.getElementById("place-cancel-btn")?.addEventListener("click", () => {
+      state.placeForm = null;
+      state.placeFormError = "";
+      renderPlacesTab();
+    });
+
+    // Refresh the image preview when the URL changes
+    form.querySelector('[data-f="image"]')?.addEventListener("change", () => {
+      capturePlaceForm();
+      renderPlacesTab();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      capturePlaceForm();
+      const cur = state.placeForm;
+      const saveBtn = document.getElementById("place-save-btn");
+      if (saveBtn) saveBtn.disabled = true;
+
+      const path = cur.id ? `/places/${encodeURIComponent(cur.id)}` : "/places";
+      const res = await api(cur.id ? "PUT" : "POST", path, formToPayload(cur)).catch(() => null);
+      if (res && res.status === 401) {
+        destroySession("انتهت الجلسة الأمنية. يُرجى تسجيل الدخول مجدداً.");
+        return;
+      }
+      if (!res || !res.ok) {
+        state.placeFormError = (res && PLACE_ERRORS[res.data.error]) || "تعذّر حفظ الموقع. يُرجى المحاولة مجدداً.";
+        renderPlacesTab();
+        return;
+      }
+      state.placeForm = null;
+      state.placeFormError = "";
+      await syncData();
+      if (validateSession()) renderDashboardShell();
+    });
+
+    initPlacePickerMap(form);
+  }
+
+  function initPlacePickerMap(form) {
+    const el = document.getElementById("place-picker-map");
+    if (!el) return;
+    if (typeof window.L === "undefined") {
+      el.hidden = true;
+      return;
+    }
+    const latIn = form.querySelector('[data-f="lat"]');
+    const lngIn = form.querySelector('[data-f="lng"]');
+    const lat = parseFloat(latIn.value);
+    const lng = parseFloat(lngIn.value);
+    const has = Number.isFinite(lat) && Number.isFinite(lng);
+
+    const map = window.L.map(el, { scrollWheelZoom: false }).setView(has ? [lat, lng] : [21.0, 57.0], has ? 10 : 6);
+    window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "&copy; Esri",
+      maxZoom: 19
+    }).addTo(map);
+
+    let marker = has ? window.L.marker([lat, lng]).addTo(map) : null;
+    const setPoint = (la, ln) => {
+      if (marker) marker.setLatLng([la, ln]);
+      else marker = window.L.marker([la, ln]).addTo(map);
+    };
+
+    map.on("click", (ev) => {
+      const la = Math.round(ev.latlng.lat * 1e6) / 1e6;
+      const ln = Math.round(ev.latlng.lng * 1e6) / 1e6;
+      latIn.value = String(la);
+      lngIn.value = String(ln);
+      setPoint(la, ln);
+    });
+
+    const onInput = () => {
+      const la = parseFloat(latIn.value);
+      const ln = parseFloat(lngIn.value);
+      if (Number.isFinite(la) && Number.isFinite(ln)) {
+        setPoint(la, ln);
+        map.panTo([la, ln]);
+      }
+    };
+    latIn.addEventListener("change", onInput);
+    lngIn.addEventListener("change", onInput);
+  }
+
   function renderSecurityTab(auditLog) {
     const panel = document.getElementById("dash-panel-body");
     if (!panel) return;
@@ -800,7 +1146,7 @@
       // Live auto-refresh of new suggestions from all visitors
       setInterval(async () => {
         if (!validateSession()) return;
-        const typing = document.activeElement && document.activeElement.id === "sug-search-input";
+        const typing = (document.activeElement && document.activeElement.id === "sug-search-input") || Boolean(state.placeForm);
         if (await syncData() && validateSession() && !typing) renderDashboardShell();
       }, 20000);
       return;

@@ -77,6 +77,20 @@ function createRedisStore(baseUrl, token) {
       return out;
     },
 
+    // Places (admin-managed)
+    async putPlace(p) { await cmd("HSET", P + "places", p.id, JSON.stringify(p)); },
+    async getPlace(id) { return parse(await cmd("HGET", P + "places", id)); },
+    async deletePlace(id) { return (await cmd("HDEL", P + "places", id)) > 0; },
+    async listPlaces() {
+      const flat = (await cmd("HGETALL", P + "places")) || [];
+      const out = [];
+      for (let i = 1; i < flat.length; i += 2) {
+        const p = parse(flat[i]);
+        if (p) out.push(p);
+      }
+      return out;
+    },
+
     // Audit log
     async addAudit(entry) {
       await pipeline([["LPUSH", P + "audit", JSON.stringify(entry)], ["LTRIM", P + "audit", "0", "999"]]);

@@ -51,6 +51,16 @@ If the site is opened without the backend (e.g. GitHub Pages or opening `index.h
 | DELETE | `/api/suggestions/:id` | admin | Delete a suggestion |
 | GET / DELETE | `/api/audit` | admin | Read / clear the audit log |
 | GET | `/api/stats` | admin | Visitor stats |
+| GET | `/api/places` | – | Published admin-added places (`?all=1` with admin session includes hidden ones) |
+| POST | `/api/places` | admin | Add a place |
+| PUT / DELETE | `/api/places/:id` | admin | Edit / delete a place |
+
+### Managing places
+
+In the admin dashboard, the **إدارة المواقع** tab lets the admin add, edit, hide or delete places.
+Each place has Arabic/English text, a category, a governorate, and a location picked by clicking the map.
+Published places appear for every visitor on the Oman map and in the trip planner, and (for wadis, caves,
+souqs and oases) optionally as cards in the "أشهر المعالم" section. The built-in places in `js/data.js` are unchanged.
 
 ### Deploying
 

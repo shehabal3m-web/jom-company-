@@ -725,3 +725,113 @@ button {
     padding: 16px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   PLACES MANAGEMENT
+   -------------------------------------------------------------------------- */
+.place-form {
+  margin-bottom: 20px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #FDF3ED;
+  border: 1px solid rgba(168, 118, 31, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pf-head h3 { font-size: 16px; margin-bottom: 2px; }
+
+.pf-error {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(185, 28, 28, 0.08);
+  border: 1px solid rgba(185, 28, 28, 0.3);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--creme-200);
+  min-width: 0;
+}
+
+.pf-field.wide, .pf-img-preview.wide { grid-column: 1 / -1; }
+
+.pf-field input,
+.pf-field select,
+.pf-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.26);
+  color: var(--creme-50);
+  font: inherit;
+  font-size: 13px;
+}
+
+.pf-field textarea { resize: vertical; min-height: 72px; }
+
+.pf-field input:focus,
+.pf-field select:focus,
+.pf-field textarea:focus {
+  outline: 2px solid rgba(168, 118, 31, 0.45);
+  outline-offset: 1px;
+}
+
+.pf-map-wrap { display: flex; flex-direction: column; gap: 8px; }
+.pf-map-label { font-size: 13px; }
+
+.pf-map {
+  height: 300px;
+  border-radius: 12px;
+  border: 1px solid rgba(145, 96, 62, 0.26);
+  overflow: hidden;
+  z-index: 0;
+}
+
+.pf-img-preview {
+  max-height: 160px;
+  width: auto;
+  max-width: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+}
+
+.pf-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.pf-checks label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.pf-checks input { width: 16px; height: 16px; accent-color: var(--gold-500); }
+
+.pf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.place-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+}
+
+@media (max-width: 640px) {
+  .pf-grid { grid-template-columns: 1fr; }
+  .pf-map { height: 240px; }
+}

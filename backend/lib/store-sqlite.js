@@ -38,6 +38,10 @@ function createSqliteStore() {
       day   TEXT PRIMARY KEY,
       count INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS places (
+      id   TEXT PRIMARY KEY,
+      data TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS meta (
       key   TEXT PRIMARY KEY,
       value TEXT NOT NULL
@@ -61,6 +65,10 @@ function createSqliteStore() {
     getSuggestion: db.prepare("SELECT * FROM suggestions WHERE id = ?"),
     updateSuggestion: db.prepare("UPDATE suggestions SET status = ?, starred = ? WHERE id = ?"),
     deleteSuggestion: db.prepare("DELETE FROM suggestions WHERE id = ?"),
+    putPlace: db.prepare("INSERT INTO places (id, data) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data"),
+    getPlace: db.prepare("SELECT data FROM places WHERE id = ?"),
+    deletePlace: db.prepare("DELETE FROM places WHERE id = ?"),
+    listPlaces: db.prepare("SELECT data FROM places"),
     insertAudit: db.prepare("INSERT INTO audit_log (level, message, ip, at) VALUES (?, ?, ?, ?)"),
     listAudit: db.prepare("SELECT level, message, ip, at FROM audit_log ORDER BY id DESC LIMIT ?"),
     clearAudit: db.prepare("DELETE FROM audit_log"),
@@ -101,6 +109,11 @@ function createSqliteStore() {
     async getSuggestion(id) { return fromRow(stmt.getSuggestion.get(id)); },
     async deleteSuggestion(id) { return stmt.deleteSuggestion.run(id).changes > 0; },
     async listSuggestions() { return stmt.listSuggestions.all().map(fromRow); },
+
+    async putPlace(p) { stmt.putPlace.run(p.id, JSON.stringify(p)); },
+    async getPlace(id) { const r = stmt.getPlace.get(id); return r ? JSON.parse(r.data) : null; },
+    async deletePlace(id) { return stmt.deletePlace.run(id).changes > 0; },
+    async listPlaces() { return stmt.listPlaces.all().map(r => JSON.parse(r.data)); },
 
     async addAudit(e) { stmt.insertAudit.run(e.level, e.message, e.ip || null, e.at); stmt.trimAudit.run(); },
     async listAudit(limit) { return stmt.listAudit.all(limit); },

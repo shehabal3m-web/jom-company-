@@ -2920,6 +2920,10 @@ class OmanCycleApp {
 
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  // Wait (briefly) for admin-added places from the backend so they render with everything else
+  if (window.jomPlacesReady) {
+    await Promise.race([window.jomPlacesReady, new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+  }
   window.omanApp = new OmanCycleApp();
 });

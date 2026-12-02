@@ -246,6 +246,71 @@ async function visitorStats(store) {
 }
 
 /* --------------------------------------------------------------------------
+   PLACES (admin-managed locations shown on the map / landmarks section)
+   -------------------------------------------------------------------------- */
+const PLACE_CATEGORIES = ["wadis", "mountains", "caves", "heritage", "souqs", "agriculture", "desert", "coast"];
+const GOVERNORATES = ["muscat", "dhofar", "wusta", "dakhiliyah", "sharqiyah", "batinah", "dhahirah", "buraimi", "musandam"];
+
+function bilingual(v, maxLen) {
+  const o = v && typeof v === "object" ? v : {};
+  return { ar: sanitizeText(o.ar, maxLen), en: sanitizeText(o.en, maxLen) };
+}
+
+// Validates admin input; returns { place } or { error }
+function validatePlace(body, existing) {
+  const name = bilingual(body.name, 80);
+  if (name.ar.length < 2 && name.en.length < 2) return { error: "name_required" };
+  if (!PLACE_CATEGORIES.includes(body.category)) return { error: "invalid_category" };
+  if (!GOVERNORATES.includes(body.governorate)) return { error: "invalid_governorate" };
+
+  const lat = Number(body.lat);
+  const lng = Number(body.lng);
+  // Oman's bounding box (with a small margin)
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 16 || lat > 27 || lng < 51 || lng > 60.5) {
+    return { error: "invalid_coordinates" };
+  }
+
+  let image = sanitizeText(body.image, 600);
+  if (image) {
+    try {
+      const u = new URL(image);
+      if (u.protocol !== "https:") return { error: "invalid_image_url" };
+      image = u.href;
+    } catch {
+      return { error: "invalid_image_url" };
+    }
+  }
+
+  const highlights = (Array.isArray(body.highlights) ? body.highlights : [])
+    .map(h => bilingual(h, 40))
+    .filter(h => h.ar || h.en)
+    .slice(0, 6);
+
+  const now = new Date().toISOString();
+  return {
+    place: {
+      id: existing ? existing.id : "c" + crypto.randomBytes(5).toString("hex"),
+      name,
+      category: body.category,
+      governorate: body.governorate,
+      lat: Math.round(lat * 1e6) / 1e6,
+      lng: Math.round(lng * 1e6) / 1e6,
+      image,
+      description: bilingual(body.description, 600),
+      badge: bilingual(body.badge, 60),
+      highlights,
+      temp: sanitizeText(body.temp, 12),
+      elevation: bilingual(body.elevation, 40),
+      bestTime: bilingual(body.bestTime, 80),
+      showInLandmarks: Boolean(body.showInLandmarks),
+      published: body.published === undefined ? true : Boolean(body.published),
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now
+    }
+  };
+}
+
+/* --------------------------------------------------------------------------
    API ROUTES
    -------------------------------------------------------------------------- */
 async function handleApi(req, res, pathname) {
@@ -388,6 +453,46 @@ async function handleApi(req, res, pathname) {
     if (!await requireAdmin(store, req, res)) return;
     await store.clearAudit();
     await audit("ok", "تمت إعادة تصفير سجل الأمان بواسطة المسؤول");
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // ---- Places -------------------------------------------------------------
+  if (pathname === "/api/places" && method === "GET") {
+    const all = await store.listPlaces();
+    const isAdmin = new URL(req.url, "http://x").searchParams.get("all") === "1" && await getSession(store, req);
+    const items = (isAdmin ? all : all.filter(p => p.published))
+      .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+    return sendJson(res, 200, { items }, isAdmin ? {} : { "Cache-Control": "public, max-age=30, s-maxage=30" });
+  }
+
+  if (pathname === "/api/places" && method === "POST") {
+    if (!await requireAdmin(store, req, res)) return;
+    const { place, error } = validatePlace(await readJsonBody(req));
+    if (error) return sendJson(res, 400, { ok: false, error });
+    if ((await store.listPlaces()).length >= 500) return sendJson(res, 400, { ok: false, error: "too_many_places" });
+    await store.putPlace(place);
+    await audit("ok", `تمت إضافة موقع جديد: ${place.name.ar || place.name.en}`);
+    return sendJson(res, 201, { ok: true, item: place });
+  }
+
+  const placeMatch = pathname.match(/^\/api\/places\/(c[a-f0-9]{10})$/);
+  if (placeMatch && method === "PUT") {
+    if (!await requireAdmin(store, req, res)) return;
+    const existing = await store.getPlace(placeMatch[1]);
+    if (!existing) return sendJson(res, 404, { error: "not_found" });
+    const { place, error } = validatePlace(await readJsonBody(req), existing);
+    if (error) return sendJson(res, 400, { ok: false, error });
+    await store.putPlace(place);
+    await audit("ok", `تم تعديل الموقع: ${place.name.ar || place.name.en}`);
+    return sendJson(res, 200, { ok: true, item: place });
+  }
+
+  if (placeMatch && method === "DELETE") {
+    if (!await requireAdmin(store, req, res)) return;
+    const existing = await store.getPlace(placeMatch[1]);
+    if (!existing) return sendJson(res, 404, { error: "not_found" });
+    await store.deletePlace(existing.id);
+    await audit("warn", `تم حذف الموقع: ${existing.name.ar || existing.name.en}`);
     return sendJson(res, 200, { ok: true });
   }
 
