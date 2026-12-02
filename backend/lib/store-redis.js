@@ -79,6 +79,12 @@ function createRedisStore(baseUrl, token) {
 
     // Places (admin-managed)
     async putPlace(p) { await cmd("HSET", P + "places", p.id, JSON.stringify(p)); },
+    async putPlaces(list) {
+      if (!list.length) return;
+      await cmd("HSET", P + "places", ...list.flatMap(p => [p.id, JSON.stringify(p)]));
+    },
+    async getFlag(key) { return cmd("GET", P + "flag:" + key); },
+    async setFlag(key, value) { await cmd("SET", P + "flag:" + key, String(value)); },
     async getPlace(id) { return parse(await cmd("HGET", P + "places", id)); },
     async deletePlace(id) { return (await cmd("HDEL", P + "places", id)) > 0; },
     async listPlaces() {

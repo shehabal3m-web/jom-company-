@@ -267,6 +267,7 @@ function countBy(items, keyFn) {
 }
 
 async function systemStats(store) {
+  await ensurePlacesSeeded(store);
   const days = lastDays(STATS_DAYS);
   const [visitCounts, visitors, suggestions, places, auditLog] = await Promise.all([
     store.getVisitsByDays(days),
@@ -302,6 +303,10 @@ async function systemStats(store) {
       total: places.length,
       published: places.filter(p => p.published).length,
       hidden: places.filter(p => !p.published).length,
+      builtIn: places.filter(p => p.builtIn).length,
+      custom: places.filter(p => !p.builtIn).length,
+      onMap: places.filter(p => p.published && p.showOnMap).length,
+      inLandmarks: places.filter(p => p.published && p.showInLandmarks).length,
       byCategory: countBy(places, p => p.category),
       byGovernorate: countBy(places, p => p.governorate)
     },
@@ -318,11 +323,101 @@ async function systemStats(store) {
    PLACES (admin-managed locations shown on the map / landmarks section)
    -------------------------------------------------------------------------- */
 const PLACE_CATEGORIES = ["wadis", "mountains", "caves", "heritage", "souqs", "agriculture", "desert", "coast"];
+const LANDMARK_CATEGORIES = ["wadis", "caves", "souqs", "agriculture"];
 const GOVERNORATES = ["muscat", "dhofar", "wusta", "dakhiliyah", "sharqiyah", "batinah", "dhahirah", "buraimi", "musandam"];
+const MAX_PLACES = 1000;
 
 function bilingual(v, maxLen) {
   const o = v && typeof v === "object" ? v : {};
   return { ar: sanitizeText(o.ar, maxLen), en: sanitizeText(o.en, maxLen) };
+}
+
+// Sort: built-in places keep their original order, then admin-added ones by creation time
+function placeSortKey(p) {
+  return [Number.isFinite(p.order) ? p.order : 1e9, String(p.createdAt || "")];
+}
+function comparePlaces(a, b) {
+  const [oa, ca] = placeSortKey(a);
+  const [ob, cb] = placeSortKey(b);
+  return oa - ob || ca.localeCompare(cb);
+}
+
+/* ---- One-time import of the places that used to be hard-coded in js/data.js ---- */
+let seedPromise = null;
+
+function loadBuiltinData() {
+  // Bundled with the Vercel function via vercel.json "includeFiles"
+  const path = require("node:path");
+  return require(path.join(__dirname, "..", "..", "سياحه", "js", "data.js"));
+}
+
+function builtinPlaces() {
+  const data = loadBuiltinData();
+  const plannerMap = {
+    // iconic card -> related map point (same table as js/planner.js iconicToMapId)
+    "place-wadi-darbat": "map-darbat", "place-wadi-shab": "map-wadi-shab", "place-wadi-bani-khalid": "map-bani-khalid",
+    "place-wadi-dayqah": "map-dayqah", "place-snake-gorge": "map-snake-gorge", "place-wadi-al-hawqayn": "map-wadi-hawqayn",
+    "place-al-hoota-cave": "map-al-hoota", "place-majlis-al-jinn": "map-majlis-al-jinn", "place-marnif-cave": "map-mughsail",
+    "place-teeq-cave": "map-tawi-atair", "place-muqal-cave": "map-bani-khalid", "place-jebel-shams-caves": "map-jebel-shams",
+    "place-mutrah-souq": "map-mutrah", "place-nizwa-souq": "map-nizwa", "place-haffa-souq": "map-haffa-souq",
+    "place-bahla-souq": "map-bahla", "place-rustaq-souq": "map-rustaq-fort", "place-mall-of-oman": "map-grand-mosque",
+    "place-jebel-akhdar-terraces": "map-jebel-akhdar", "place-misfat-al-abriyeen": "map-misfat",
+    "place-salalah-tropical-farms": "map-salalah-farms", "place-falaj-daris-oasis": "map-nizwa",
+    "place-wakan-village": "map-wakan-village", "place-bahla-green-oasis": "map-bahla"
+  };
+  const now = new Date().toISOString();
+  const mapById = new Map(data.mapPoints.map(p => [p.id, p]));
+  const out = [];
+
+  data.mapPoints.forEach((p, i) => {
+    out.push({
+      id: p.id, builtIn: true, order: i,
+      mapId: p.id, landmarkId: null, linkedMapId: null,
+      showOnMap: true, showInLandmarks: false,
+      name: bilingual(p.name, 80), category: p.category, governorate: p.governorate.key,
+      lat: p.lat, lng: p.lng, image: p.image || "",
+      description: bilingual(p.description, 600), badge: bilingual(p.badge, 60),
+      highlights: (p.highlights || []).map(h => bilingual(h, 40)),
+      temp: sanitizeText(p.temp, 12), tempDesc: bilingual(p.tempDesc, 60),
+      region: { ar: "", en: "" }, elevation: { ar: "", en: "" }, bestTime: { ar: "", en: "" },
+      published: true, createdAt: now, updatedAt: now
+    });
+  });
+
+  data.iconicPlaces.forEach((p, i) => {
+    const linked = mapById.get(plannerMap[p.id]);
+    out.push({
+      id: p.id, builtIn: true, order: 100 + i,
+      mapId: null, landmarkId: p.id, linkedMapId: linked ? linked.id : null,
+      showOnMap: false, showInLandmarks: true,
+      name: bilingual(p.name, 80), category: p.category,
+      governorate: linked ? linked.governorate.key : "muscat",
+      lat: linked ? linked.lat : 23.588, lng: linked ? linked.lng : 58.3829,
+      image: p.image || "",
+      description: bilingual(p.description, 600), badge: bilingual(p.badge, 60),
+      highlights: (p.highlights || []).map(h => bilingual(h, 40)),
+      temp: sanitizeText(p.temperature && p.temperature.val, 12),
+      tempDesc: bilingual(p.temperature && p.temperature.display, 60),
+      region: bilingual(p.region, 80), elevation: bilingual(p.elevation, 40), bestTime: bilingual(p.bestTime, 80),
+      published: true, createdAt: now, updatedAt: now
+    });
+  });
+  return out;
+}
+
+// Imports the built-in places once. Never overwrites admin edits afterwards.
+function ensurePlacesSeeded(store) {
+  if (!seedPromise) {
+    seedPromise = (async () => {
+      if (await store.getFlag("builtin_places_seeded")) return;
+      const existing = new Set((await store.listPlaces()).map(p => p.id));
+      const toAdd = builtinPlaces().filter(p => !existing.has(p.id));
+      if (toAdd.length) await store.putPlaces(toAdd);
+      await store.setFlag("builtin_places_seeded", new Date().toISOString());
+      console.log(`[jom] Imported ${toAdd.length} built-in places into the database.`);
+    })().catch(err => { seedPromise = null; throw err; });
+  }
+  return seedPromise;
 }
 
 // Validates admin input; returns { place } or { error }
@@ -331,6 +426,10 @@ function validatePlace(body, existing) {
   if (name.ar.length < 2 && name.en.length < 2) return { error: "name_required" };
   if (!PLACE_CATEGORIES.includes(body.category)) return { error: "invalid_category" };
   if (!GOVERNORATES.includes(body.governorate)) return { error: "invalid_governorate" };
+  const showOnMap = body.showOnMap === undefined ? true : Boolean(body.showOnMap);
+  const showInLandmarks = Boolean(body.showInLandmarks);
+  if (!showOnMap && !showInLandmarks) return { error: "placement_required" };
+  if (showInLandmarks && !LANDMARK_CATEGORIES.includes(body.category)) return { error: "landmark_category" };
 
   const lat = Number(body.lat);
   const lng = Number(body.lng);
@@ -356,9 +455,21 @@ function validatePlace(body, existing) {
     .slice(0, 6);
 
   const now = new Date().toISOString();
+  const id = existing ? existing.id : "c" + crypto.randomBytes(5).toString("hex");
+  const builtIn = Boolean(existing && existing.builtIn);
+  // Public ids used by the site (and saved trips) never change once assigned
+  const mapId = showOnMap ? ((existing && existing.mapId) || (builtIn ? id : "map-" + id)) : null;
+  const landmarkId = showInLandmarks ? ((existing && existing.landmarkId) || (builtIn ? id : "place-" + id)) : null;
   return {
     place: {
-      id: existing ? existing.id : "c" + crypto.randomBytes(5).toString("hex"),
+      id,
+      builtIn,
+      order: existing && Number.isFinite(existing.order) ? existing.order : null,
+      mapId,
+      landmarkId,
+      linkedMapId: (existing && existing.linkedMapId) || null,
+      showOnMap,
+      showInLandmarks,
       name,
       category: body.category,
       governorate: body.governorate,
@@ -369,13 +480,53 @@ function validatePlace(body, existing) {
       badge: bilingual(body.badge, 60),
       highlights,
       temp: sanitizeText(body.temp, 12),
+      tempDesc: bilingual(body.tempDesc, 60),
+      region: bilingual(body.region, 80),
       elevation: bilingual(body.elevation, 40),
       bestTime: bilingual(body.bestTime, 80),
-      showInLandmarks: Boolean(body.showInLandmarks),
       published: body.published === undefined ? true : Boolean(body.published),
       createdAt: existing ? existing.createdAt : now,
       updatedAt: now
     }
+  };
+}
+
+// Admin listing with search, filters and pagination
+function queryPlaces(all, params) {
+  const q = sanitizeText(params.get("q"), 80).toLowerCase();
+  const category = params.get("category") || "";
+  const governorate = params.get("governorate") || "";
+  const placement = params.get("placement") || "";   // map | landmarks
+  const source = params.get("source") || "";         // builtin | custom
+  const status = params.get("status") || "";         // published | hidden
+  const limit = Math.min(50, Math.max(1, parseInt(params.get("limit"), 10) || 12));
+
+  const filtered = all.filter(p => {
+    if (category && p.category !== category) return false;
+    if (governorate && p.governorate !== governorate) return false;
+    if (placement === "map" && !p.showOnMap) return false;
+    if (placement === "landmarks" && !p.showInLandmarks) return false;
+    if (source === "builtin" && !p.builtIn) return false;
+    if (source === "custom" && p.builtIn) return false;
+    if (status === "published" && !p.published) return false;
+    if (status === "hidden" && p.published) return false;
+    if (q) {
+      const hay = `${p.name.ar} ${p.name.en} ${p.description.ar} ${p.description.en} ${p.region ? p.region.ar + " " + p.region.en : ""} ${p.id}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort(comparePlaces);
+
+  const total = filtered.length;
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(pages, Math.max(1, parseInt(params.get("page"), 10) || 1));
+  return {
+    items: filtered.slice((page - 1) * limit, page * limit),
+    total,
+    page,
+    pages,
+    limit,
+    overall: all.length
   };
 }
 
@@ -527,24 +678,30 @@ async function handleApi(req, res, pathname) {
 
   // ---- Places -------------------------------------------------------------
   if (pathname === "/api/places" && method === "GET") {
+    await ensurePlacesSeeded(store);
+    const params = new URL(req.url, "http://x").searchParams;
     const all = await store.listPlaces();
-    const isAdmin = new URL(req.url, "http://x").searchParams.get("all") === "1" && await getSession(store, req);
-    const items = (isAdmin ? all : all.filter(p => p.published))
-      .sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
-    return sendJson(res, 200, { items }, isAdmin ? {} : { "Cache-Control": "public, max-age=30, s-maxage=30" });
+    if (params.get("all") === "1") {
+      if (!await requireAdmin(store, req, res)) return;
+      return sendJson(res, 200, queryPlaces(all, params));
+    }
+    // Public: every published place; the site uses this list instead of its hard-coded data
+    const items = all.filter(p => p.published).sort(comparePlaces);
+    return sendJson(res, 200, { source: "db", items }, { "Cache-Control": "public, max-age=30, s-maxage=30" });
   }
 
   if (pathname === "/api/places" && method === "POST") {
     if (!await requireAdmin(store, req, res)) return;
+    await ensurePlacesSeeded(store);
     const { place, error } = validatePlace(await readJsonBody(req));
     if (error) return sendJson(res, 400, { ok: false, error });
-    if ((await store.listPlaces()).length >= 500) return sendJson(res, 400, { ok: false, error: "too_many_places" });
+    if ((await store.listPlaces()).length >= MAX_PLACES) return sendJson(res, 400, { ok: false, error: "too_many_places" });
     await store.putPlace(place);
     await audit("ok", `تمت إضافة موقع جديد: ${place.name.ar || place.name.en}`);
     return sendJson(res, 201, { ok: true, item: place });
   }
 
-  const placeMatch = pathname.match(/^\/api\/places\/(c[a-f0-9]{10})$/);
+  const placeMatch = pathname.match(/^\/api\/places\/([a-z0-9][a-z0-9-]{1,79})$/);
   if (placeMatch && method === "PUT") {
     if (!await requireAdmin(store, req, res)) return;
     const existing = await store.getPlace(placeMatch[1]);

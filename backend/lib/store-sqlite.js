@@ -111,6 +111,20 @@ function createSqliteStore() {
     async listSuggestions() { return stmt.listSuggestions.all().map(fromRow); },
 
     async putPlace(p) { stmt.putPlace.run(p.id, JSON.stringify(p)); },
+    async putPlaces(list) {
+      db.exec("BEGIN");
+      try {
+        list.forEach(p => stmt.putPlace.run(p.id, JSON.stringify(p)));
+        db.exec("COMMIT");
+      } catch (err) {
+        db.exec("ROLLBACK");
+        throw err;
+      }
+    },
+    async getFlag(key) { return db.prepare("SELECT value FROM meta WHERE key = ?").get("flag:" + key)?.value || null; },
+    async setFlag(key, value) {
+      db.prepare("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run("flag:" + key, String(value));
+    },
     async getPlace(id) { const r = stmt.getPlace.get(id); return r ? JSON.parse(r.data) : null; },
     async deletePlace(id) { return stmt.deletePlace.run(id).changes > 0; },
     async listPlaces() { return stmt.listPlaces.all().map(r => JSON.parse(r.data)); },

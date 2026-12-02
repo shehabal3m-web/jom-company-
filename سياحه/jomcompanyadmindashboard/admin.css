@@ -1007,3 +1007,89 @@ button {
 @media (max-width: 860px) {
   .stat-two-col { grid-template-columns: 1fr; }
 }
+
+/* Places list: filters, badges & pagination */
+.pl-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.pl-search { flex: 1 1 240px; }
+
+.pl-filters select {
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: #FDF3ED;
+  border: 1px solid rgba(145, 96, 62, 0.22);
+  color: var(--creme-50);
+  font: inherit;
+  font-size: 12.5px;
+  max-width: 100%;
+}
+
+.pl-summary { margin: 4px 2px 12px; }
+
+.pl-badge {
+  background: rgba(37, 99, 235, 0.08);
+  color: #1D4ED8;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+}
+
+.pl-badge-muted {
+  background: rgba(74, 50, 38, 0.06);
+  color: var(--creme-400);
+  border: 1px solid rgba(74, 50, 38, 0.12);
+}
+
+.pl-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pf-placement {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #FFFBF8;
+  border: 1px solid rgba(145, 96, 62, 0.2);
+}
+
+.pf-spacer { display: block; }
+
+.pg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.pg-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(145, 96, 62, 0.24);
+  background: #FDF3ED;
+  color: var(--creme-50);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pg-btn:hover:not(:disabled) { border-color: var(--gold-400); }
+.pg-btn:focus-visible { outline: 2px solid rgba(158, 111, 27, 0.55); outline-offset: 2px; }
+.pg-btn.active { background: linear-gradient(135deg, #B8862D, #D3A348); color: #FFFBF8; border-color: transparent; font-weight: 700; }
+.pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pg-gap { color: var(--creme-400); padding: 0 2px; }
+
+@media (max-width: 640px) {
+  .pf-spacer { display: none; }
+  .pl-filters select { flex: 1 1 calc(50% - 4px); }
+}

@@ -1,7 +1,10 @@
 /**
- * Loads admin-added places from the JOM backend (/api/places) and merges them
- * into omanCycleData (map points + landmark cards) before the app renders.
- * Without a backend it resolves immediately and the built-in data is used.
+ * Loads places from the JOM backend (/api/places) before the app renders.
+ *
+ * With the backend, the database is the source of truth: it replaces the
+ * hard-coded map points and landmark cards in js/data.js (the built-in ones
+ * are imported into the database once, keeping their original ids).
+ * Without a backend (file://, static hosting) the built-in data is used as is.
  */
 (function (global) {
   "use strict";
@@ -44,22 +47,28 @@
     const en = esc(o && o.en);
     return { ar: ar || en, en: en || ar };
   }
+  function hasText(o) {
+    return Boolean(o && (o.ar || o.en));
+  }
+  function safeImage(url) {
+    return /^https:\/\//i.test(String(url || "")) ? esc(url) : DEFAULT_IMAGE;
+  }
 
   function toMapPoint(p) {
     const gov = GOVERNORATES[p.governorate];
     const temp = esc(p.temp);
     return {
-      id: "map-" + p.id,
-      custom: true,
+      id: p.mapId,
+      custom: !p.builtIn,
       name: bi(p.name),
       category: p.category,
-      categoryName: CATEGORY_NAMES[p.category] || { ar: "", en: "" },
+      categoryName: CATEGORY_NAMES[p.category],
       governorate: { ar: gov.ar, en: gov.en, key: p.governorate },
       lat: Number(p.lat),
       lng: Number(p.lng),
       temp: temp,
-      tempDesc: { ar: temp, en: temp },
-      image: p.image ? esc(p.image) : DEFAULT_IMAGE,
+      tempDesc: hasText(p.tempDesc) ? bi(p.tempDesc) : { ar: temp, en: temp },
+      image: safeImage(p.image),
       badge: bi(p.badge),
       description: bi(p.description),
       highlights: (p.highlights || []).map(bi)
@@ -69,49 +78,66 @@
   function toLandmark(p) {
     const gov = GOVERNORATES[p.governorate];
     const temp = esc(p.temp);
+    const display = hasText(p.tempDesc) ? bi(p.tempDesc) : { ar: temp || "—", en: temp || "—" };
     return {
-      id: "place-" + p.id,
-      custom: true,
+      id: p.landmarkId,
+      custom: !p.builtIn,
       category: p.category,
       name: bi(p.name),
-      region: { ar: gov.ar, en: gov.en },
-      temperature: { val: temp, display: { ar: temp || "—", en: temp || "—" } },
+      // Region filter chips match on the Arabic governorate name, so make sure it is included
+      region: hasText(p.region) && (p.builtIn || String(p.region.ar || "").includes(gov.ar.replace("محافظة ", "")))
+        ? bi(p.region)
+        : hasText(p.region) ? { ar: esc(gov.ar + " — " + (p.region.ar || p.region.en)), en: esc(gov.en + " — " + (p.region.en || p.region.ar)) }
+        : { ar: gov.ar, en: gov.en },
+      temperature: { val: temp, display: display },
       elevation: bi(p.elevation),
       badge: bi(p.badge),
-      image: p.image ? esc(p.image) : DEFAULT_IMAGE,
+      image: safeImage(p.image),
       description: bi(p.description),
       highlights: (p.highlights || []).map(bi),
       bestTime: bi(p.bestTime)
     };
   }
 
-  function merge(items) {
+  function isValid(p) {
+    return p && p.id && GOVERNORATES[p.governorate] && CATEGORY_NAMES[p.category] &&
+      Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng));
+  }
+
+  function apply(items) {
     // data.js declares a top-level const, which is not a window property
     const data = typeof omanCycleData !== "undefined" ? omanCycleData : null;
-    if (!data || !Array.isArray(items) || items.length === 0) return 0;
-    let added = 0;
-    items.forEach(p => {
-      if (!p || !p.id || !GOVERNORATES[p.governorate] || !CATEGORY_NAMES[p.category]) return;
-      if (!Number.isFinite(Number(p.lat)) || !Number.isFinite(Number(p.lng))) return;
-      data.mapPoints.push(toMapPoint(p));
-      if (p.showInLandmarks && LANDMARK_CATEGORIES.has(p.category)) data.iconicPlaces.push(toLandmark(p));
-      added++;
-    });
+    if (!data || !Array.isArray(items)) return 0;
 
-    // Keep the landmark tab counters accurate
+    const valid = items.filter(isValid);
+    const mapPoints = valid.filter(p => p.showOnMap && p.mapId).map(toMapPoint);
+    const landmarks = valid
+      .filter(p => p.showInLandmarks && p.landmarkId && LANDMARK_CATEGORIES.has(p.category))
+      .map(toLandmark);
+
+    data.mapPoints = mapPoints;
+    data.iconicPlaces = landmarks;
+
+    // Landmark tab counters
     if (Array.isArray(data.placesCategories)) {
       data.placesCategories.forEach(cat => {
-        cat.count = cat.id === "all"
-          ? data.iconicPlaces.length
-          : data.iconicPlaces.filter(pl => pl.category === cat.id).length;
+        cat.count = cat.id === "all" ? landmarks.length : landmarks.filter(pl => pl.category === cat.id).length;
       });
     }
 
-    // The trip planner restored saved trips before these places existed; reload it
-    if (global.omanPlanner && typeof global.omanPlanner.loadState === "function") {
-      global.omanPlanner.loadState();
+    // Trip planner: link landmark cards to their map pins, then restore saved trips now that places exist
+    const planner = global.omanPlanner;
+    if (planner) {
+      if (planner.iconicToMapId) {
+        valid.forEach(p => {
+          if (!p.landmarkId) return;
+          const target = p.linkedMapId || p.mapId;
+          if (target) planner.iconicToMapId[p.landmarkId] = target;
+        });
+      }
+      if (typeof planner.loadState === "function") planner.loadState();
     }
-    return added;
+    return valid.length;
   }
 
   async function load() {
@@ -124,7 +150,8 @@
       clearTimeout(timer);
       if (!res.ok) return 0;
       const data = await res.json();
-      return merge(data && data.items);
+      if (!data || data.source !== "db") return 0;
+      return apply(data.items);
     } catch (e) {
       return 0;
     }
