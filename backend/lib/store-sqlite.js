@@ -125,6 +125,9 @@ function createSqliteStore() {
       return true;
     },
     async bumpVisit(day) { stmt.bumpVisit.run(day); },
+    async getVisitsByDays(days) {
+      return days.map(d => Number(stmt.visitsToday.get(d)?.count || 0));
+    },
     async getVisits(day) {
       return {
         total: Number(stmt.visitsTotal.get().total) || 0,

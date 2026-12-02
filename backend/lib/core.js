@@ -25,10 +25,10 @@ const SESSION_COOKIE = "jom_admin_session";
 // so the existing admin username/password keep working.
 // Override with ADMIN_USERNAME / ADMIN_PASSWORD environment variables.
 const DEFAULT_CREDENTIALS = {
-  saltUser: "8f8d8012931a304f830787ce3a029bda",
-  hashUser: "61f699993953312c49bf5124e7d3a58415793dc4f203fb1727e091433a6d4261",
-  saltPass: "ccc06bfab450259a8d05cab48e768ef0",
-  hashPass: "e59db2409a3ba17ca3f6d9599be55ae400da38800277508decdcf0b3d427cf82"
+  saltUser: "19d048ea4a206ebe0453570bc2262a18",
+  hashUser: "6733059fa42c30fc9dac9cd98afa3b98600ea55be9e77a4bb9a8f8307219d802",
+  saltPass: "6e64a0ab03aa7b2a30d05adf860b08df",
+  hashPass: "71aec88e8541cd5438757ef3d53581118238d5eaf9d6ae0f5181067f4df2bfca"
 };
 
 /* --------------------------------------------------------------------------
@@ -243,6 +243,75 @@ async function checkSuggestionRate(store, ip) {
 async function visitorStats(store) {
   const { total, today } = await store.getVisits(todayStr());
   return { total: total + VISITOR_BASELINE, today };
+}
+
+/* --------------------------------------------------------------------------
+   SYSTEM STATISTICS (admin)
+   -------------------------------------------------------------------------- */
+const STATS_DAYS = 30;
+
+function lastDays(n) {
+  const out = [];
+  const now = Date.now();
+  for (let i = n - 1; i >= 0; i--) out.push(new Date(now - i * 86400000).toISOString().slice(0, 10));
+  return out;
+}
+
+function countBy(items, keyFn) {
+  const out = {};
+  items.forEach(it => {
+    const k = keyFn(it);
+    out[k] = (out[k] || 0) + 1;
+  });
+  return out;
+}
+
+async function systemStats(store) {
+  const days = lastDays(STATS_DAYS);
+  const [visitCounts, visitors, suggestions, places, auditLog] = await Promise.all([
+    store.getVisitsByDays(days),
+    visitorStats(store),
+    store.listSuggestions(),
+    store.listPlaces(),
+    store.listAudit(1000)
+  ]);
+
+  const sugPerDay = countBy(suggestions, s => String(s.createdAt).slice(0, 10));
+  const weekAgo = Date.now() - 7 * 86400000;
+  const recentAudit = auditLog.filter(e => Date.parse(e.at) >= weekAgo);
+  const isLogin = e => e.level === "ok" && e.message.includes("تسجيل دخول");
+  const isLockout = e => e.level === "warn" && e.message.includes("قفل بوابة الدخول");
+
+  return {
+    generatedAt: new Date().toISOString(),
+    visitors: {
+      ...visitors,
+      last7: visitCounts.slice(-7).reduce((a, b) => a + b, 0),
+      last30: visitCounts.reduce((a, b) => a + b, 0),
+      daily: days.map((day, i) => ({ day, count: visitCounts[i] }))
+    },
+    suggestions: {
+      total: suggestions.length,
+      new: suggestions.filter(s => s.status === "new").length,
+      reviewed: suggestions.filter(s => s.status === "reviewed").length,
+      starred: suggestions.filter(s => s.starred).length,
+      byLang: countBy(suggestions, s => s.lang || "ar"),
+      daily: days.map(day => ({ day, count: sugPerDay[day] || 0 }))
+    },
+    places: {
+      total: places.length,
+      published: places.filter(p => p.published).length,
+      hidden: places.filter(p => !p.published).length,
+      byCategory: countBy(places, p => p.category),
+      byGovernorate: countBy(places, p => p.governorate)
+    },
+    security: {
+      logins7: recentAudit.filter(isLogin).length,
+      failed7: recentAudit.filter(e => e.level === "fail").length,
+      lockouts7: recentAudit.filter(isLockout).length,
+      events7: recentAudit.length
+    }
+  };
 }
 
 /* --------------------------------------------------------------------------
@@ -498,7 +567,7 @@ async function handleApi(req, res, pathname) {
 
   if (pathname === "/api/stats" && method === "GET") {
     if (!await requireAdmin(store, req, res)) return;
-    return sendJson(res, 200, { visitors: await visitorStats(store) });
+    return sendJson(res, 200, await systemStats(store));
   }
 
   return sendJson(res, 404, { error: "not_found" });

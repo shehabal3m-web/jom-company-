@@ -108,8 +108,12 @@ function createRedisStore(baseUrl, token) {
       await pipeline([
         ["INCR", P + "visits:total"],
         ["INCR", P + "visits:day:" + day],
-        ["EXPIRE", P + "visits:day:" + day, String(3 * 86400)]
+        ["EXPIRE", P + "visits:day:" + day, String(120 * 86400)]
       ]);
+    },
+    async getVisitsByDays(days) {
+      const vals = await cmd("MGET", ...days.map(d => P + "visits:day:" + d));
+      return (vals || []).map(v => Number(v) || 0);
     },
     async getVisits(day) {
       const [total, today] = await pipeline([["GET", P + "visits:total"], ["GET", P + "visits:day:" + day]]);

@@ -13,10 +13,10 @@
   // Cryptographic PBKDF2-HMAC-SHA256 digests (100,000 iterations, unique 128-bit salts)
   const AUTH_CONFIG = Object.freeze({
     iterations: 100000,
-    saltUser: "8f8d8012931a304f830787ce3a029bda",
-    hashUser: "61f699993953312c49bf5124e7d3a58415793dc4f203fb1727e091433a6d4261",
-    saltPass: "ccc06bfab450259a8d05cab48e768ef0",
-    hashPass: "e59db2409a3ba17ca3f6d9599be55ae400da38800277508decdcf0b3d427cf82",
+    saltUser: "19d048ea4a206ebe0453570bc2262a18",
+    hashUser: "6733059fa42c30fc9dac9cd98afa3b98600ea55be9e77a4bb9a8f8307219d802",
+    saltPass: "6e64a0ab03aa7b2a30d05adf860b08df",
+    hashPass: "71aec88e8541cd5438757ef3d53581118238d5eaf9d6ae0f5181067f4df2bfca",
     maxFailedAttempts: 5,
     sessionTimeoutMs: 15 * 60 * 1000, // 15 minutes inactivity auto-lock
     sessionKey: "jom_admin_ephemeral_session_v1",
@@ -107,7 +107,10 @@
       }
       if (sug.ok) state.items = Array.isArray(sug.data.items) ? sug.data.items : [];
       if (aud.ok) state.audit = Array.isArray(aud.data.items) ? aud.data.items : [];
-      if (stats.ok) state.visitors = stats.data.visitors || null;
+      if (stats.ok) {
+        state.visitors = stats.data.visitors || null;
+        state.stats = stats.data;
+      }
       return true;
     } catch (e) {
       return false;
@@ -512,6 +515,10 @@
 
       <div class="dash-main-tabs">
         <div class="dash-tab-group">
+          ${state.remote ? `
+          <button type="button" class="dash-tab-btn ${state.activeTab === "stats" ? "active" : ""}" data-dash-tab="stats">
+            إحصائيات النظام
+          </button>` : ""}
           <button type="button" class="dash-tab-btn ${state.activeTab === "suggestions" ? "active" : ""}" data-dash-tab="suggestions">
             صندوق الاقتراحات (${suggestions.length})
           </button>
@@ -557,6 +564,8 @@
       renderSuggestionsTab(suggestions);
     } else if (state.activeTab === "places" && state.remote) {
       renderPlacesTab();
+    } else if (state.activeTab === "stats" && state.remote) {
+      renderStatsTab();
     } else {
       renderSecurityTab(auditLog);
     }
@@ -738,6 +747,207 @@
         }
       });
     });
+  }
+
+  /* --------------------------------------------------------------------------
+     SYSTEM STATISTICS TAB
+     -------------------------------------------------------------------------- */
+  const LANG_NAMES = { ar: "العربية", en: "English", fr: "Français", de: "Deutsch", es: "Español", ru: "Русский", zh: "中文" };
+
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function fmtDay(iso) {
+    try {
+      return new Intl.DateTimeFormat("ar-OM", { day: "numeric", month: "short" }).format(new Date(iso + "T00:00:00"));
+    } catch (e) {
+      return iso;
+    }
+  }
+
+  // Clean axis maximum: 1, 2, 5 × 10^n
+  function niceMax(v) {
+    if (v <= 4) return 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * pow >= v) return m * pow;
+    return 10 * pow;
+  }
+
+  function statTile(label, value, sub) {
+    const esc = window.JomSecurity.escapeHtml;
+    return `
+      <div class="kpi-card">
+        <span class="kpi-label">${esc(label)}</span>
+        <strong class="kpi-val">${esc(value)}</strong>
+        ${sub ? `<span class="kpi-sub">${esc(sub)}</span>` : ""}
+      </div>`;
+  }
+
+  // Single-series column chart over days (time runs left → right)
+  function columnChart(id, title, subtitle, series, unit) {
+    const esc = window.JomSecurity.escapeHtml;
+    const max = niceMax(Math.max(0, ...series.map(d => d.count)));
+    const ticks = [0, max / 2, max];
+    const total = series.reduce((a, b) => a + b.count, 0);
+    const peak = series.reduce((best, d) => (d.count > best.count ? d : best), series[0] || { count: 0 });
+
+    return `
+      <section class="stat-chart" aria-labelledby="${id}-title">
+        <header class="stat-chart-head">
+          <h4 id="${id}-title">${esc(title)}</h4>
+          <span class="sug-meta-line">${esc(subtitle)} • المجموع ${fmtNum(total)}${peak && peak.count > 0 ? ` • الأعلى ${fmtNum(peak.count)} (${esc(fmtDay(peak.day))})` : ""}</span>
+        </header>
+        <div class="col-chart" dir="ltr">
+          <div class="col-y">${ticks.slice().reverse().map(t => `<span>${fmtNum(t)}</span>`).join("")}</div>
+          <div class="col-plot">
+            ${ticks.map(t => `<div class="col-grid" data-bottom="${(t / max) * 100}"></div>`).join("")}
+            <div class="col-bars">
+              ${series.map((d, i) => `
+                <div class="col-slot" tabindex="0" role="img"
+                     aria-label="${esc(fmtDay(d.day))}: ${fmtNum(d.count)} ${esc(unit)}"
+                     data-tip-title="${esc(fmtDay(d.day))}" data-tip-value="${fmtNum(d.count)} ${esc(unit)}">
+                  <div class="col-bar ${i === series.length - 1 ? "is-today" : ""}" data-h="${d.count ? Math.max(2, (d.count / max) * 100) : 0}"></div>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div class="col-x">
+            ${series.map((d, i) => `<span>${(series.length - 1 - i) % 7 === 0 ? esc(fmtDay(d.day)) : ""}</span>`).join("")}
+          </div>
+        </div>
+        <details class="stat-table">
+          <summary>عرض كجدول</summary>
+          <table>
+            <thead><tr><th>اليوم</th><th>العدد</th></tr></thead>
+            <tbody>${series.slice().reverse().map(d => `<tr><td>${esc(fmtDay(d.day))}</td><td>${fmtNum(d.count)}</td></tr>`).join("")}</tbody>
+          </table>
+        </details>
+      </section>`;
+  }
+
+  // Single-series horizontal bar chart for a breakdown (sorted by value)
+  function barChart(id, title, subtitle, counts, names) {
+    const esc = window.JomSecurity.escapeHtml;
+    const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, ...rows.map(r => r[1]));
+    return `
+      <section class="stat-chart" aria-labelledby="${id}-title">
+        <header class="stat-chart-head">
+          <h4 id="${id}-title">${esc(title)}</h4>
+          <span class="sug-meta-line">${esc(subtitle)}</span>
+        </header>
+        ${rows.length === 0 ? `<p class="stat-empty">لا توجد بيانات بعد.</p>` : `
+        <div class="hbar-list">
+          ${rows.map(([k, v]) => `
+            <div class="hbar-row" tabindex="0" data-tip-title="${esc(names[k] || k)}" data-tip-value="${fmtNum(v)}">
+              <span class="hbar-label">${esc(names[k] || k)}</span>
+              <span class="hbar-track"><span class="hbar-fill" data-w="${(v / max) * 100}"></span></span>
+              <span class="hbar-val">${fmtNum(v)}</span>
+            </div>`).join("")}
+        </div>`}
+      </section>`;
+  }
+
+  function bindChartTooltips(panel) {
+    // Sizes are applied via CSSOM because the page CSP forbids inline style attributes
+    panel.querySelectorAll("[data-h]").forEach(el => { el.style.height = el.getAttribute("data-h") + "%"; });
+    panel.querySelectorAll("[data-w]").forEach(el => { el.style.width = el.getAttribute("data-w") + "%"; });
+    panel.querySelectorAll("[data-bottom]").forEach(el => { el.style.bottom = el.getAttribute("data-bottom") + "%"; });
+    let tip = document.getElementById("stat-tooltip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "stat-tooltip";
+      tip.className = "stat-tooltip";
+      tip.setAttribute("role", "tooltip");
+      tip.hidden = true;
+      document.body.appendChild(tip);
+    }
+    const show = (el) => {
+      tip.textContent = "";
+      const t = document.createElement("strong");
+      t.textContent = el.getAttribute("data-tip-title");
+      const v = document.createElement("span");
+      v.textContent = el.getAttribute("data-tip-value");
+      tip.append(t, v);
+      tip.hidden = false;
+      const r = el.getBoundingClientRect();
+      const tr = tip.getBoundingClientRect();
+      let left = r.left + r.width / 2 - tr.width / 2;
+      left = Math.max(8, Math.min(left, window.innerWidth - tr.width - 8));
+      const top = r.top - tr.height - 8 < 8 ? r.bottom + 8 : r.top - tr.height - 8;
+      tip.style.left = `${left + window.scrollX}px`;
+      tip.style.top = `${top + window.scrollY}px`;
+    };
+    const hide = () => { tip.hidden = true; };
+    panel.querySelectorAll("[data-tip-title]").forEach(el => {
+      el.addEventListener("mouseenter", () => show(el));
+      el.addEventListener("focus", () => show(el));
+      el.addEventListener("mouseleave", hide);
+      el.addEventListener("blur", hide);
+    });
+  }
+
+  function renderStatsTab() {
+    const panel = document.getElementById("dash-panel-body");
+    if (!panel) return;
+    const s = state.stats;
+    if (!s || !s.visitors || !Array.isArray(s.visitors.daily)) {
+      panel.innerHTML = `<div class="dash-empty"><h4>جارٍ تحميل الإحصائيات...</h4></div>`;
+      return;
+    }
+
+    const updated = new Intl.DateTimeFormat("ar-OM", { timeStyle: "short" }).format(new Date(s.generatedAt));
+
+    panel.innerHTML = `
+      <div class="sug-toolbar">
+        <div>
+          <h3>إحصائيات النظام</h3>
+          <p class="sug-meta-line">آخر ٣٠ يوماً • آخر تحديث ${window.JomSecurity.escapeHtml(updated)} (يتحدث تلقائياً كل ٢٠ ثانية)</p>
+        </div>
+      </div>
+
+      <h4 class="stat-section-title">الزوار</h4>
+      <div class="kpi-grid stat-kpis">
+        ${statTile("زوار اليوم", fmtNum(s.visitors.today))}
+        ${statTile("آخر ٧ أيام", fmtNum(s.visitors.last7))}
+        ${statTile("آخر ٣٠ يوماً", fmtNum(s.visitors.last30))}
+        ${statTile("إجمالي الزوار", fmtNum(s.visitors.total), "يشمل الرقم الأساسي السابق")}
+      </div>
+      ${columnChart("chart-visits", "الزيارات اليومية", "زيارة واحدة لكل زائر كل ٣٠ دقيقة", s.visitors.daily, "زيارة")}
+
+      <h4 class="stat-section-title">الاقتراحات</h4>
+      <div class="kpi-grid stat-kpis">
+        ${statTile("إجمالي الاقتراحات", fmtNum(s.suggestions.total))}
+        ${statTile("بانتظار المراجعة", fmtNum(s.suggestions.new))}
+        ${statTile("تمت مراجعتها", fmtNum(s.suggestions.reviewed))}
+        ${statTile("مميزة ★", fmtNum(s.suggestions.starred))}
+      </div>
+      <div class="stat-two-col">
+        ${columnChart("chart-sug", "الاقتراحات اليومية", "عدد الاقتراحات المرسلة يومياً", s.suggestions.daily, "اقتراح")}
+        ${barChart("chart-lang", "الاقتراحات حسب لغة الزائر", "اللغة المختارة عند الإرسال", s.suggestions.byLang, LANG_NAMES)}
+      </div>
+
+      <h4 class="stat-section-title">المواقع المضافة</h4>
+      <div class="kpi-grid stat-kpis">
+        ${statTile("إجمالي المواقع المضافة", fmtNum(s.places.total))}
+        ${statTile("منشورة للزوار", fmtNum(s.places.published))}
+        ${statTile("مخفية", fmtNum(s.places.hidden))}
+      </div>
+      <div class="stat-two-col">
+        ${barChart("chart-cat", "المواقع حسب التصنيف", "المواقع المضافة من لوحة الإدارة فقط", s.places.byCategory, PLACE_CATEGORIES)}
+        ${barChart("chart-gov", "المواقع حسب المحافظة", "المواقع المضافة من لوحة الإدارة فقط", s.places.byGovernorate, GOVERNORATES)}
+      </div>
+
+      <h4 class="stat-section-title">الأمان (آخر ٧ أيام)</h4>
+      <div class="kpi-grid stat-kpis">
+        ${statTile("تسجيلات دخول ناجحة", fmtNum(s.security.logins7))}
+        ${statTile("محاولات دخول فاشلة", fmtNum(s.security.failed7), s.security.failed7 > 0 ? "راجع سجل الأمان" : "")}
+        ${statTile("مرات القفل التلقائي", fmtNum(s.security.lockouts7))}
+        ${statTile("إجمالي أحداث الأمان", fmtNum(s.security.events7))}
+      </div>
+    `;
+
+    bindChartTooltips(panel);
   }
 
   /* --------------------------------------------------------------------------
